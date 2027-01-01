@@ -160,6 +160,30 @@ void main() {
       expect(await turns(tester), isTrue);
     });
 
+    testWidgets('the ring rests when nobody has touched anything for half a minute, and goes on with a touch, the mouse or a key', (tester) async {
+      await tester.pumpWidget(page(const Face(solis, state: ChatState.working)));
+      await tester.pump(const Duration(seconds: 20));
+      expect(await turns(tester), isTrue);
+      Future<void> rests() async {
+        await tester.pump(const Duration(seconds: 31));
+        expect(await turns(tester), isFalse);
+        expect(tester.binding.hasScheduledFrame, isFalse);
+      }
+
+      await rests();
+      await tester.tapAt(const Offset(5, 5));
+      expect(await turns(tester), isTrue);
+      await rests();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      expect(await turns(tester), isTrue);
+      await rests();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(5, 5));
+      await mouse.moveTo(const Offset(50, 50));
+      expect(await turns(tester), isTrue);
+      await mouse.removePointer();
+    });
+
     testWidgets('the ring is painted once and then only turned', (tester) async {
       await tester.pumpWidget(page(const Face(solis, state: ChatState.working)));
       await tester.pump(const Duration(milliseconds: 100));

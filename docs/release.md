@@ -19,6 +19,8 @@ You need a Mac with Oracle One and Tailscale on both devices. What you write the
 
 New: Oracle Desk shows in one row who needs a new login, leads to what is finished, wakes and puts to sleep, and has the rooms, missions, canvas and new sessions beside the chats.
 
+The ring of whoever works rests when nobody has touched the app for half a minute. Before, a window left open could keep a processor busy all night.
+
 Since v27.1.1-alpha.2150: on Linux the window comes up first, also when the keyring is locked and asks for its password. Before, there was no window until somebody had answered.
 
 The app was called just Oracle One in v27.1.1-alpha.1852. Whoever had that one on Windows has to connect to the Mac again.

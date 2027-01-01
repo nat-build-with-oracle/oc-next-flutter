@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../state/model.dart';
 import '../words.dart';
@@ -130,7 +132,8 @@ String stateWords(ChatState s) => switch (s) {
 };
 
 /// A part of a ring, turning: the one thing in the app that moves without an end. It is painted once, and after that only turned. It
-/// stands still with less motion, in a part of the app nobody sees (TickerMode), and while another app is in front.
+/// stands still with less motion, in a part of the app nobody sees (TickerMode), while another app is in front, and when nobody has
+/// touched anything for a while.
 class SpinArc extends StatefulWidget {
   const SpinArc({super.key, required this.color, this.width = 2, this.isStill = false});
   final Color color;
@@ -201,19 +204,23 @@ class _Arc extends CustomPainter {
 }
 
 /// One clock for all rings, which runs only while one of them turns. It asks for 30 pictures a second: a Ticker would take all 120 that
-/// an iPad Pro can show, and for each of them the whole screen is put together again.
+/// an iPad Pro can show, and for each of them the whole screen is put together again. Where no graphics chip helps, that is more than half
+/// of a processor: so it rests after half a minute without a hand on the screen, the mouse or the keys, and goes on with the next touch.
 class _Turn extends ChangeNotifier with WidgetsBindingObserver {
   _Turn._();
   static final one = _Turn._();
   static const _steps = 48; // 1.6 seconds for one round
+  static const _most = 30 * _steps * 10 ~/ 16; // half a minute
   Timer? _clock;
-  int _at = 0;
+  int _at = 0, _left = _most;
   double get part => _at / _steps;
 
   @override
   void addListener(VoidCallback listener) {
     if (!hasListeners) {
       WidgetsBinding.instance.addObserver(this);
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_touched);
+      HardwareKeyboard.instance.addHandler(_pressed);
       _run(WidgetsBinding.instance.lifecycleState);
     }
     super.addListener(listener);
@@ -224,16 +231,27 @@ class _Turn extends ChangeNotifier with WidgetsBindingObserver {
     super.removeListener(listener);
     if (hasListeners) return;
     WidgetsBinding.instance.removeObserver(this);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_touched);
+    HardwareKeyboard.instance.removeHandler(_pressed);
     _stop();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) => _run(state);
 
+  void _touched(PointerEvent _) => _run(WidgetsBinding.instance.lifecycleState);
+
+  bool _pressed(KeyEvent _) {
+    _run(WidgetsBinding.instance.lifecycleState);
+    return false; // (the key still goes to whom it is for)
+  }
+
   void _run(AppLifecycleState? state) {
     // (null: the system has not said anything yet)
     if (state != null && state != AppLifecycleState.resumed) return _stop();
+    _left = _most;
     _clock ??= Timer.periodic(const Duration(microseconds: 1600000 ~/ _steps), (_) {
+      if (_left-- <= 0) return _stop();
       _at = (_at + 1) % _steps;
       notifyListeners();
     });
