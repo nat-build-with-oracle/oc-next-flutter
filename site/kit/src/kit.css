@@ -68,7 +68,7 @@
   .friends { width: 100%; height: auto; filter: drop-shadow(0 18px 14px #06301a40); }
 
   .opening { display: grid; align-items: center; gap: 1.5rem; }
-  .opening-friends { display: flex; align-items: flex-end; justify-content: center; gap: 0.5rem; max-width: 34rem; margin-inline: auto; }
+  .opening-friends { display: flex; align-items: flex-start; justify-content: center; gap: 0.5rem; max-width: 34rem; margin-inline: auto; }
   .opening-phone { flex: 0 0 44%; }
   .opening-phone .shot { width: 100%; border-radius: clamp(20px, 5vw, 34px); }
   .opening-friends .friends { flex: 1 1 0; min-width: 0; }

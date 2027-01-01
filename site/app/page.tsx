@@ -142,12 +142,12 @@ export function Page({ lang, root, version, release }: { lang: Lang; root: strin
               <dd className="flex flex-wrap gap-2">{end === '' ? null : (['One', 'Desk'] as const).map(app => {
                 const to = fileOf(release, app, end)
                 // (no release at hand: the list of all files, and only once)
-                return to ? <a key={app} className={`btn ${app === 'One' ? 'btn-primary' : 'btn-outline'}`} href={to} aria-label={`${L('Get', 'โหลด')} Oracle ${app}, ${name}`}>{L('Get', 'โหลด')} Oracle {app}</a> : app === 'One' ? <a key={app} className="btn btn-primary" href={releases}>{L('Get', 'โหลด')} Oracle One</a> : null
+                return to ? <a key={app} className={`btn ${app === 'One' ? 'btn-primary' : 'btn-outline'}`} href={to} aria-label={L(`Get Oracle ${app} Flutter for ${name}`, `โหลด Oracle ${app} Flutter สำหรับ ${name}`)}>{app} Flutter <span className="font-normal">{end.slice(end.indexOf('.'))}</span></a> : app === 'One' ? <a key={app} className="btn btn-primary" href={releases}>One Flutter</a> : null
               })}</dd>
             </div>
           ))}
         </dl>
-        {fileOf(release, 'Desk', 'android.apk') && <p className="mt-4 max-w-[62ch]">{L('Oracle One has the chats. Oracle Desk shows everybody on one page: who works and who waits for you. Both can be on one device.', 'Oracle One ไว้แชต ส่วน Oracle Desk เห็นทุกตัวในหน้าเดียวว่าใครทำอยู่ ใครรอคุณ ลงคู่กันในเครื่องเดียวได้')}</p>}
+        {fileOf(release, 'Desk', 'android.apk') && <p className="mt-4 max-w-[62ch]">{L('One Flutter has the chats. Desk Flutter shows everybody on one page: who works and who waits for you. Both can be on one device. Neither is the Oracle One that your Mac needs: that one comes from step 1.', 'One Flutter ไว้แชต ส่วน Desk Flutter เห็นทุกตัวในหน้าเดียวว่าใครทำอยู่ ใครรอคุณ ลงคู่กันในเครื่องเดียวได้ ทั้งสองไม่ใช่ Oracle One ตัวหลักบน Mac ตัวนั้นโหลดจากขั้นที่ 1')}</p>}
         <p className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-primary btn-lg" href={releases}>{L('All files on GitHub', 'ไฟล์ทั้งหมดบน GitHub')}</a>
           <a className="btn btn-ghost btn-lg" href={say(setup)}>{L('Let an AI set it up', 'ให้ AI ติดตั้งให้')}</a>
