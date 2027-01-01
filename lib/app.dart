@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'desk/desk_page.dart';
 import 'door/door_client.dart';
 import 'state/door_store.dart';
 import 'state/keep.dart';
@@ -16,7 +17,11 @@ import 'words.dart';
 
 /// The way in while there is no Mac, and everybody as soon as there is one.
 class OneApp extends StatefulWidget {
-  const OneApp({super.key, required this.vault, required this.keep, required this.looks, this.opens, this.stands});
+  const OneApp({super.key, required this.vault, required this.keep, required this.looks, this.opens, this.stands, this.isDesk = false});
+
+  /// Oracle Desk instead of Oracle One: the same way in, the same key and the same Mac, and another first page
+  final bool isDesk;
+
   final PairingVault vault;
 
   /// what was said on the Mac, and the person's own language and colours
@@ -210,7 +215,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final store = _store;
     return MaterialApp(
-      title: 'Oracle One Flutter',
+      title: widget.isDesk ? 'Oracle Desk Flutter' : 'Oracle One Flutter',
       debugShowCheckedModeBanner: false,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
@@ -245,36 +250,40 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
                     },
                     onForget: _isStuck ? _forget : null,
                   )
-          : Home(
-              store: store,
-              onDisconnect: _leave,
-              onPairAgain: _pairAgain,
-              look: _look,
-              language: _lang,
-              theme: _theme,
-              onLang: (l) {
-                setState(() {
-                  _lang = l;
-                  _speak();
-                });
-                _retell();
-                _keepLook();
-              },
-              onTheme: (t) {
-                setState(() => _theme = t);
-                _keepLook();
-              },
-              chat: (context, id, ways) => ChatPage(
-                key: ValueKey(id),
+          : _inside(
+              Home(
                 store: store,
-                id: id,
-                onBack: ways.onBack,
-                onPick: (c) => pickInto(context, c),
-                onDetails: ways.onDetails,
-                hasDetails: ways.hasDetails,
-                onPage: ways.onPage,
+                onDisconnect: _leave,
+                onPairAgain: _pairAgain,
+                look: _look,
+                language: _lang,
+                theme: _theme,
+                onLang: (l) {
+                  setState(() {
+                    _lang = l;
+                    _speak();
+                  });
+                  _retell();
+                  _keepLook();
+                },
+                onTheme: (t) {
+                  setState(() => _theme = t);
+                  _keepLook();
+                },
+                chat: (context, id, ways) => ChatPage(
+                  key: ValueKey(id),
+                  store: store,
+                  id: id,
+                  onBack: ways.onBack,
+                  onPick: (c) => pickInto(context, c),
+                  onDetails: ways.onDetails,
+                  hasDetails: ways.hasDetails,
+                  onPage: ways.onPage,
+                ),
               ),
             ),
     );
   }
+
+  Widget _inside(Home one) => widget.isDesk ? DeskPage(one: one) : one;
 }

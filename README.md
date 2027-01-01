@@ -64,6 +64,7 @@ DOOR=http://127.0.0.1:47993 flutter test test/door/live_check.dart   # against t
 | `lib/door` | the door in plain Dart: seal, wire, the live line, who is there. No Flutter |
 | `lib/state` | rows, chats, bubbles and questions out of what the door tells |
 | `lib/ui` | the screens |
+| `lib/desk` | Oracle Desk: everybody on one page. `flutter run -t lib/main_desk.dart`. Its first part, not in the releases yet |
 | `tool` | the made-up Mac, the icons |
 | `site` | the page: `kit` has the parts (React, daisyUI, Tailwind), `app` puts them together. `bun install && bun run build` makes plain HTML without a script |
 

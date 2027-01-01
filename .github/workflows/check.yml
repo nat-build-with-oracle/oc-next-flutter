@@ -38,3 +38,7 @@ jobs:
       - run: flutter build ${{ matrix.system }} --release
       - uses: actions/upload-artifact@v7
         with: { name: "oracle-one-${{ matrix.system }}", path: "${{ matrix.out }}", retention-days: 7 }
+      # Oracle Desk: the same app with another first page
+      - run: flutter build ${{ matrix.system }} --release -t lib/main_desk.dart
+      - uses: actions/upload-artifact@v7
+        with: { name: "oracle-desk-${{ matrix.system }}", path: "${{ matrix.out }}", retention-days: 7 }
