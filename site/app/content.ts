@@ -22,6 +22,8 @@ export const words = {
   ),
   /** a line may break only at | : Thai has no spaces to break at */
   h1: both('Every oracle,|on every computer,|in one place', 'oracle ทุกตัว|ทุกเครื่อง|ในที่เดียว'),
+  cardNote: both('iPhone · iPad · Android · Mac · Windows · Linux', 'iPhone · iPad · Android · Mac · Windows · Linux'),
+  cardAlt: both('Oracle One: every oracle, on every computer, in one place, beside its list on a phone', 'Oracle One: oracle ทุกตัว ทุกเครื่อง ในที่เดียว ข้างรายชื่อบนมือถือ'),
   lead: both(
     'Your Claude Code and Codex sessions keep working on your computers. Oracle One lets you read along, answer and write to them from the device in your hand.',
     'Claude Code และ Codex ทำงานอยู่บนคอมของคุณ Oracle One ให้คุณตามอ่าน ตอบ และสั่งงานได้จากเครื่องที่อยู่ในมือ',

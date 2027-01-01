@@ -9,7 +9,7 @@ import { menu, words } from '../content'
 const pages = { en: html('en'), th: html('th') }
 
 test('the kit gives what a page needs', () => {
-  expect(Object.keys(kit).sort()).toEqual(['ChatRow', 'Face', 'Feature', 'Pick', 'Section', 'Shot', 'SiteShell', 'Steps', 'both', 'colorOf'])
+  expect(Object.keys(kit).sort()).toEqual(['ChatRow', 'Face', 'Feature', 'Pick', 'Section', 'ShareCard', 'Shot', 'SiteShell', 'Steps', 'both', 'colorOf'])
 })
 
 test('no script, and nothing that is fetched from elsewhere', () => {
@@ -49,4 +49,16 @@ test('one head on a page, and an oracle has the colour it has in the app', () =>
 
 test('a page cannot do without its frame: the kit draws the head', () => {
   expect(renderToStaticMarkup(<kit.Section id="a" title="A">b</kit.Section>)).not.toContain('<header')
+})
+
+test('each page has a card of its own for whoever shares it, in the size the sites want', async () => {
+  for (const [lang, p] of Object.entries(pages)) {
+    expect(p).toContain(`property="og:image" content="https://nat-build-with-oracle.github.io/oc-next-flutter/img/card-${lang}.jpg"`)
+    const d = new DataView(await Bun.file(join(import.meta.dir, `../public/img/card-${lang}.jpg`)).arrayBuffer())
+    // the size stands in the first SOF mark of a JPEG
+    let i = 2
+    while (d.getUint8(i + 1) < 0xc0 || d.getUint8(i + 1) > 0xc2) i += 2 + d.getUint16(i + 2)
+    expect([d.getUint16(i + 7), d.getUint16(i + 5)]).toEqual([1200, 630])
+    expect(d.byteLength).toBeLessThan(300_000)
+  }
 })

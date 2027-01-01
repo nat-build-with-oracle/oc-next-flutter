@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
-import type { Lang } from '@oracle-one/kit'
+import { ShareCard, Shot, type Lang } from '@oracle-one/kit'
 import { words } from './content'
 import { Page } from './page'
 
@@ -25,7 +25,9 @@ export function html(lang: Lang, version = ''): string {
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="${home}${own}">
 <link rel="alternate" hreflang="en" href="${home}"><link rel="alternate" hreflang="th" href="${home}th/">
-<meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${home}${own}"><meta property="og:image" content="${home}img/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${home}${own}"><meta property="og:site_name" content="Oracle One"><meta property="og:locale" content="${lang === 'th' ? 'th_TH' : 'en_US'}">
+<meta property="og:image" content="${home}img/card-${lang}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(words.cardAlt[lang])}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${home}img/card-${lang}.jpg">
 <link rel="icon" href="${root}img/icon.webp">
 <link rel="stylesheet" href="${root}site.css">
 </head>
@@ -33,6 +35,11 @@ export function html(lang: Lang, version = ''): string {
 </html>
 `
 }
+
+/** The card of a page, to be photographed: `bun run build --cards` puts it beside the pages, and it is not deployed. */
+const card = (lang: Lang) => `<!doctype html><html lang="${lang}" data-theme="one-dark"><meta charset="utf-8"><link rel="stylesheet" href="./site.css"><body>${renderToStaticMarkup(
+  <ShareCard icon="./img/icon.webp" name="Oracle One" lines={words.h1[lang].split('|')} note={words.cardNote[lang]} picture={<Shot src="./img/iphone-list.webp" alt="" width={600} height={1304} kind="phone" eager />} />,
+)}</body></html>`
 
 if (import.meta.main) {
   rmSync(out, { recursive: true, force: true })
@@ -45,6 +52,7 @@ if (import.meta.main) {
   const version = process.env.GITHUB_SHA?.slice(0, 7) ?? ''
   await Bun.write(join(out, 'index.html'), html('en', version))
   await Bun.write(join(out, 'th/index.html'), html('th', version))
+  if (process.argv.includes('--cards')) for (const l of ['en', 'th'] as const) await Bun.write(join(out, `card-${l}.html`), card(l))
   await Bun.write(join(out, '.nojekyll'), '')
   console.log(`dist: ${(await Bun.file(join(out, 'site.css')).text()).length} letters of CSS, no script`)
 }
