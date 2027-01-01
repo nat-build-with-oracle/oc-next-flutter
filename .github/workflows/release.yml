@@ -1,0 +1,80 @@
+name: release
+# A tag like v27.1.1-alpha.1830 builds the app for four systems and publishes them as one release.
+# (iPhone and iPad are not in it: Apple lets nobody install an app that is not signed by a member.)
+on:
+  push:
+    tags: ['v*']
+permissions: { contents: read }
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, system: android }
+          - { os: ubuntu-latest, system: linux }
+          - { os: windows-latest, system: windows }
+          - { os: macos-latest, system: macos }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Flutter, as it is on our Macs
+        run: |
+          git clone --quiet --depth 1 --branch 3.41.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - if: matrix.system == 'linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+      - if: matrix.system == 'android'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17' }
+      - run: flutter pub get && mkdir -p out
+      - name: Android
+        if: matrix.system == 'android'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE: ${{ runner.temp }}/release.p12
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::no signing key"; exit 1; }
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE"
+          flutter build apk --release
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          # signed with our own key, and not with the one for trying
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk" | tee certs
+          grep -q 'CN=Oracle One' certs
+          mv "$apk" "out/OracleOne-$GITHUB_REF_NAME-android.apk"
+      - name: Linux
+        if: matrix.system == 'linux'
+        run: |
+          flutter build linux --release
+          mv build/linux/x64/release/bundle OracleOne && tar czf "out/OracleOne-$GITHUB_REF_NAME-linux-x64.tar.gz" OracleOne
+      - name: Windows
+        if: matrix.system == 'windows'
+        run: |
+          flutter build windows --release
+          mv build/windows/x64/runner/Release OracleOne
+          ls OracleOne/vcruntime140.dll OracleOne/msvcp140.dll
+          7z a -tzip "out/OracleOne-$GITHUB_REF_NAME-windows-x64.zip" OracleOne > /dev/null
+      - name: macOS
+        if: matrix.system == 'macos'
+        run: |
+          flutter build macos --release
+          # the Mac app of oc-next is called Oracle One, too: nobody shall lay this one over it
+          mv "build/macos/Build/Products/Release/Oracle One.app" "Oracle One Flutter.app"
+          codesign --verify --deep --strict "Oracle One Flutter.app"
+          ditto -c -k --keepParent "Oracle One Flutter.app" "out/OracleOne-$GITHUB_REF_NAME-macos-arm64.zip"
+      - uses: actions/upload-artifact@v7
+        with: { name: 'out-${{ matrix.system }}', path: out, if-no-files-found: error, retention-days: 3 }
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'out-*', merge-multiple: true, path: out }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd out && sha256sum * > SHA256SUMS.txt && ls -l && cd ..
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease --title "Oracle One in Flutter $GITHUB_REF_NAME" --notes-file docs/release.md

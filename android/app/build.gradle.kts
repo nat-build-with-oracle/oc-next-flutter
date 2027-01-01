@@ -28,11 +28,22 @@ android {
         versionName = flutter.versionName
     }
 
+    // The key of the published app comes from outside (release.yml). Without it a build is signed for trying only, and can never take the
+    // place of a published one on a phone
+    val store = System.getenv("ANDROID_KEYSTORE")
+    if (store != null) {
+        signingConfigs.create("published") {
+            storeFile = file(store)
+            storeType = "PKCS12"
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = "oracle-one"
+            keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (store != null) "published" else "debug")
         }
     }
 }
