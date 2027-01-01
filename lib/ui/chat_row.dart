@@ -418,11 +418,7 @@ List<List<Deed>> deedsOf(Store store, ChatRow row) {
       if (b.agent == 'claude' && !row.isSilent)
         // (not by its state: one whose last answer failed says that, also while it sleeps)
         b.pane.isEmpty
-            ? deed(
-                Icons.light_mode_outlined,
-                L('ปลุก', 'Wake'),
-                (_, say) => _try(say, L('กำลังปลุก ${row.name}…', 'Waking ${row.name}…'), () => store.wake(row.id)),
-              )
+            ? deed(Icons.light_mode_outlined, L('ปลุก', 'Wake'), (page, say) => wakeUp(page, store, row, say: say))
             : deed(Icons.bedtime_outlined, L('ให้หลับ', 'Let it sleep'), (page, say) => letSleep(page, store, row, say: say)),
     ],
     if (isThere)
@@ -488,6 +484,10 @@ Say _bar(BuildContext page) {
     if (words != null) bar.showSnackBar(SnackBar(content: Text(words), behavior: SnackBarBehavior.floating));
   };
 }
+
+/// It wakes up, and the foot of the page says so meanwhile.
+Future<void> wakeUp(BuildContext context, Store store, ChatRow row, {Say? say}) =>
+    _try(say ?? _bar(context), L('กำลังปลุก ${row.name}…', 'Waking ${row.name}…'), () => store.wake(row.id));
 
 /// It goes to sleep. When something would stop with it, the Mac does nothing and says what; then the person is asked.
 Future<void> letSleep(BuildContext context, Store store, ChatRow row, {Say? say}) async {

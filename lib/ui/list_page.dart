@@ -14,6 +14,23 @@ import 'rooms_page.dart';
 import 'theme.dart';
 import 'tree_view.dart';
 
+/// The pages that are neither a chat nor the list, and whether one of them is the one that stands there [now]. What this Mac does not know is
+/// not there.
+List<(IconData, String, bool, Widget)> pagesOf(Store store, {Widget? now}) => [
+  if (hasMissions(store)) (Icons.flag_outlined, L('ภารกิจ', 'Missions'), now is MissionsPage, MissionsPage(store: store)),
+  (Icons.grid_view_outlined, L('ห้อง', 'Rooms'), now is RoomsPage, RoomsPage(store: store)),
+  if (hasCanvases(store))
+    (
+      Icons.draw_outlined,
+      L('กระดานของคุณ', 'Your canvas'),
+      switch (now) {
+        CanvasPage(of: '') => true,
+        _ => false,
+      },
+      CanvasPage(store: store, of: '', title: L('กระดานของคุณ', 'Your canvas')),
+    ),
+];
+
 /// Whom one can talk to: what waits, then a tree of oracles and the computers they are on, or the chats of lately and every oracle by
 /// name. ios/One/ListView.swift.
 class ListPage extends StatefulWidget {
@@ -401,22 +418,6 @@ class ListPageState extends State<ListPage> {
   /// The one that stands there stays: begun anew it would lose what somebody writes in it.
   void _goTo(Widget page, {required bool isOn}) => isOn ? null : widget.onPage?.call(page);
 
-  /// The pages that are neither a chat nor the list. What this Mac does not know is not there.
-  List<(IconData, String, bool, Widget)> _pages() => [
-    if (hasMissions(_store)) (Icons.flag_outlined, L('ภารกิจ', 'Missions'), widget.page is MissionsPage, MissionsPage(store: _store)),
-    (Icons.grid_view_outlined, L('ห้อง', 'Rooms'), widget.page is RoomsPage, RoomsPage(store: _store)),
-    if (hasCanvases(_store))
-      (
-        Icons.draw_outlined,
-        L('กระดานของคุณ', 'Your canvas'),
-        switch (widget.page) {
-          CanvasPage(of: '') => true,
-          _ => false,
-        },
-        CanvasPage(store: _store, of: '', title: L('กระดานของคุณ', 'Your canvas')),
-      ),
-  ];
-
   String get _jobsWords => _look.jobs ? L('ซ่อนงานแยก (worktree)', 'Hide side jobs (worktrees)') : L('แสดงงานแยก (worktree)', 'Show side jobs (worktrees)');
   void _jobsTurn() => _look.change(() => _look.jobs = !_look.jobs);
 
@@ -426,7 +427,10 @@ class ListPageState extends State<ListPage> {
       final box = context.findRenderObject()! as RenderBox, onPage = widget.onPage;
       showDeeds(context, box.localToGlobal(Offset(0, box.size.height)), [
         if (onPage != null)
-          [for (final (icon, words, isOn, page) in _pages()) (icon: icon, words: words, act: (_, _) async => _goTo(page, isOn: isOn), isDanger: false)],
+          [
+            for (final (icon, words, isOn, page) in pagesOf(_store, now: widget.page))
+              (icon: icon, words: words, act: (_, _) async => _goTo(page, isOn: isOn), isDanger: false),
+          ],
         if (hasJobs) [(icon: Icons.call_split, words: _jobsWords, act: (_, _) async => _jobsTurn(), isDanger: false)],
       ]);
     }),
@@ -449,7 +453,9 @@ class ListPageState extends State<ListPage> {
   );
 
   Widget _buttons(BuildContext context, double width) {
-    final onPage = widget.onPage, isBeside = widget.isBeside, pages = onPage == null || !isBeside ? const <(IconData, String, bool, Widget)>[] : _pages();
+    final onPage = widget.onPage,
+        isBeside = widget.isBeside,
+        pages = onPage == null || !isBeside ? const <(IconData, String, bool, Widget)>[] : pagesOf(_store, now: widget.page);
     // beside a chat there is room for a button for each, down to a list that was made narrow
     final fits = isBeside && width >= (4 + pages.length) * T.touch;
     final host = _store.hosts.any((h) => h.host == _host) ? _host : null;

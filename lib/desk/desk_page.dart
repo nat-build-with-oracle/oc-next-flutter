@@ -5,13 +5,17 @@ import 'package:flutter/material.dart';
 
 import '../door/trouble.dart';
 import '../state/model.dart';
+import '../state/starting.dart' show crewsOf;
 import '../state/store.dart';
-import '../ui/chat_row.dart' show chatMenu, rowLine;
+import '../ui/chat_row.dart' show chatMenu, letSleep, rowLine, showDeeds, wakeUp;
 import '../ui/face.dart';
 import '../ui/details_panel.dart';
-import '../ui/home.dart' show Home, Settings, Ways;
+import '../ui/home.dart' show ChatGone, Home, Settings, Ways;
+import '../ui/list_page.dart' show pagesOf;
+import '../ui/new_session.dart' show startSession;
 import '../ui/parts.dart';
 import '../ui/theme.dart';
+import '../ui/tree_view.dart' show ListLook;
 import '../words.dart';
 import 'groups.dart';
 
@@ -19,6 +23,7 @@ Color inkOf(T t, Doing d) => switch (d) {
   Doing.waits => t.needsDot,
   Doing.works => t.working,
   Doing.finished => t.done,
+  Doing.login => t.danger,
   Doing.free => t.text2,
   Doing.asleep => t.text2.withValues(alpha: 0.4),
 };
@@ -38,10 +43,20 @@ class DeskPage extends StatefulWidget {
 
 class _DeskPageState extends State<DeskPage> {
   late final _life = AppLifecycleListener(onStateChange: _follow);
-  final Set<String> _unfolded = {};
-  DeskBy _by = DeskBy.computers;
+  final _own = ListLook();
   bool _isResting = false;
+
+  /// how many pages lie over this one that are no chat
+  int _over = 0;
+
+  /// who is being woken or put to sleep from here
+  final Set<String> _turning = {};
   Store get _store => widget.one.store;
+
+  /// what the person has chosen is kept with the language and the Mac, as that of Oracle One
+  ListLook get _look => widget.one.look ?? _own;
+  DeskBy get _by => DeskBy.values.where((b) => b.name == _look.desk).firstOrNull ?? DeskBy.computers;
+  static String _fold(String group) => 'desk:$group';
 
   static bool get _isDesktop => const {TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux}.contains(defaultTargetPlatform);
 
@@ -54,6 +69,7 @@ class _DeskPageState extends State<DeskPage> {
   @override
   void dispose() {
     _life.dispose();
+    _own.dispose();
     super.dispose();
   }
 
@@ -70,34 +86,57 @@ class _DeskPageState extends State<DeskPage> {
     }
   }
 
-  void _goTo(Widget page) => Navigator.of(context).push(
+  /// A page in the place of this one. While it stands there no chat is open, so that nothing counts as read behind it; afterwards the one
+  /// from before is there again, unless another one was opened from in there.
+  Future<void> _goTo(Widget page) async {
+    final pages = Navigator.of(context), store = _store, before = store.open;
+    setState(() => _over++);
+    store.open = null;
+    await _lay(pages, page);
+    if (!mounted) return;
+    setState(() => _over--);
+    if (store == _store && store.open == null) store.open = before;
+  }
+
+  /// What there is to know of a chat: that stays open under it.
+  void _details(String id) => _lay(Navigator.of(context), DetailsPanel(store: _store, id: id, onClose: () => Navigator.of(context).pop(), onPage: _goTo));
+
+  Future<void> _lay(NavigatorState pages, Widget page) => pages.push(
     MaterialPageRoute<void>(
-      builder: (_) => Scaffold(
-        backgroundColor: T.of(context).page,
-        body: SafeArea(child: page),
+      builder: (context) => _Over(
+        store: _store,
+        child: Scaffold(
+          backgroundColor: T.of(context).page,
+          body: SafeArea(child: page),
+        ),
       ),
     ),
   );
+
+  /// Wakes who sleeps and lets sleep who is awake; once, however often it is pressed.
+  Future<void> _turn(ChatRow r) async {
+    if (!_turning.add(r.id)) return;
+    setState(() {});
+    await (r.body.pane.isEmpty ? wakeUp(context, _store, r) : letSleep(context, _store, r));
+    _turning.remove(r.id);
+    if (mounted) setState(() {});
+  }
+
+  void _settings() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Settings(home: widget.one)));
 
   void _press(String id) => _store.open = _store.open == id ? null : id;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _store,
+    listenable: Listenable.merge([_store, _look]),
     builder: (context, _) => LayoutBuilder(
       builder: (context, room) {
-        final t = T.of(context), open = _store.open, isWide = room.maxWidth >= DeskPage.wide;
+        final t = T.of(context), open = _over > 0 ? null : _store.open, isWide = room.maxWidth >= DeskPage.wide;
         Widget chat(String id) => KeyedSubtree(
           key: ValueKey('chat $id'),
-          child: widget.one.chat(
-            context,
-            id,
-            Ways(
-              onBack: () => _store.open = null,
-              onDetails: () => _goTo(DetailsPanel(store: _store, id: id, onClose: () => Navigator.of(context).pop(), onPage: _goTo)),
-              onPage: _goTo,
-            ),
-          ),
+          child: _store.isListed && _store.row(id) == null
+              ? Material(color: t.page, child: ChatGone(() => _store.open = null))
+              : widget.one.chat(context, id, Ways(onBack: () => _store.open = null, onDetails: () => _details(id), onPage: _goTo)),
         );
         if (open != null && !isWide) {
           return PopScope(canPop: false, onPopInvokedWithResult: (didPop, _) => didPop ? null : _store.open = null, child: chat(open));
@@ -130,7 +169,21 @@ class _DeskPageState extends State<DeskPage> {
           : const SkeletonRows();
     }
     final rows = deskRows(_store.listing(jobs: true)), groups = deskGroups(rows, _store.hosts, _by);
-    final busy = rows.where((r) => doingOf(r).index <= Doing.works.index).toList();
+    final busy = rows.where((r) => doingOf(r).index <= Doing.works.index).toList(), logins = deskLogins(rows), next = deskUnread(rows, _store.open);
+    final crews = {for (final c in crewsOf(_store)) c.host};
+    Widget group(DeskGroup g, {String? help}) => _Group(
+      group: g,
+      help: help,
+      isUnfolded: _look.turned.contains(_fold(g.id)),
+      open: _store.open,
+      store: _store,
+      turning: _turning,
+      onFold: () => _look.turn(_fold(g.id)),
+      onPress: _press,
+      onTurn: _turn,
+      // (only where herdr runs and answers, and somebody is there to open it beside)
+      onNew: _by == DeskBy.computers && !g.isLost && crews.contains(g.title) ? () => startSession(context, _store, host: g.title) : null,
+    );
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1120),
@@ -144,7 +197,11 @@ class _DeskPageState extends State<DeskPage> {
                     rows: rows,
                     hosts: _store.hosts,
                     link: _store.link,
-                    onSettings: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Settings(home: widget.one))),
+                    onSettings: _settings,
+                    onNew: () => startSession(context, _store),
+                    pages: pagesOf(_store),
+                    onPage: _goTo,
+                    onUnread: next == null ? null : () => _store.open = next.id,
                     onPairAgain: widget.one.onPairAgain,
                   ),
                   if (busy.isNotEmpty) ...[
@@ -153,8 +210,15 @@ class _DeskPageState extends State<DeskPage> {
                     const SizedBox(height: 8),
                     _AtWork(rows: busy, open: _store.open, onPress: _press),
                   ],
+                  if (logins != null) ...[
+                    const SizedBox(height: 20),
+                    group(
+                      logins,
+                      help: L('บัญชีของตัวเหล่านี้หลุดจากระบบ เปิดเครื่องนั้นแล้วล็อกอินใหม่', 'Their account is logged out. Log in again on that computer.'),
+                    ),
+                  ],
                   const SizedBox(height: 24),
-                  _Choice(by: _by, onPick: (b) => setState(() => _by = b)),
+                  _Choice(by: _by, onPick: (b) => _look.change(() => _look.desk = b.name)),
                   const SizedBox(height: 12),
                 ],
               ),
@@ -164,17 +228,7 @@ class _DeskPageState extends State<DeskPage> {
               sliver: SliverList.separated(
                 itemCount: groups.length,
                 separatorBuilder: (_, _) => Divider(height: 1, color: t.raised),
-                itemBuilder: (context, i) {
-                  final g = groups[i], isOpen = _unfolded.contains(g.id);
-                  return _Group(
-                    group: g,
-                    isUnfolded: isOpen,
-                    open: _store.open,
-                    store: _store,
-                    onFold: () => setState(() => isOpen ? _unfolded.remove(g.id) : _unfolded.add(g.id)),
-                    onPress: _press,
-                  );
-                },
+                itemBuilder: (context, i) => group(groups[i]),
               ),
             ),
           ],
@@ -184,14 +238,95 @@ class _DeskPageState extends State<DeskPage> {
   }
 }
 
+/// A page over the Desk. Whoever opens a chat in it wants to see that: then it goes.
+class _Over extends StatefulWidget {
+  const _Over({required this.store, required this.child});
+  final Store store;
+  final Widget child;
+  @override
+  State<_Over> createState() => _OverState();
+}
+
+class _OverState extends State<_Over> {
+  late final String? _before = widget.store.open;
+  ModalRoute<Object?>? _route;
+
+  @override
+  void initState() {
+    super.initState();
+    _before;
+    widget.store.addListener(_follow);
+  }
+
+  // (a room lies over this one and opens one chat after the other: what it leaves open counts once it is gone)
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+  }
+
+  void _follow() {
+    if (mounted && widget.store.open != _before && (_route?.isCurrent ?? false)) Navigator.of(context).pop();
+  }
+
+  @override
+  void dispose() {
+    widget.store.removeListener(_follow);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// One number, on so many computers, and what they do.
 class _Top extends StatelessWidget {
-  const _Top({required this.rows, required this.hosts, required this.link, required this.onSettings, this.onPairAgain});
+  const _Top({
+    required this.rows,
+    required this.hosts,
+    required this.link,
+    required this.pages,
+    required this.onPage,
+    required this.onNew,
+    required this.onSettings,
+    this.onUnread,
+    this.onPairAgain,
+  });
   final List<ChatRow> rows;
   final List<HostInfo> hosts;
   final Link link;
-  final VoidCallback onSettings;
-  final VoidCallback? onPairAgain;
+  final List<(IconData, String, bool, Widget)> pages;
+  final void Function(Widget page) onPage;
+  final VoidCallback onNew, onSettings;
+
+  /// to the next one that has finished and was not read. null: there is none
+  final VoidCallback? onUnread, onPairAgain;
+
+  /// A button for each where there is room, and else one for all of them.
+  List<Widget> _buttons(BuildContext context, {required bool isWide}) {
+    final add = RoundButton(Icons.add, L('เปิด session ใหม่', 'New session'), onNew, size: 40);
+    final settings = (Icons.settings_outlined, L('ตั้งค่า', 'Settings'));
+    if (isWide) {
+      return [
+        for (final (icon, words, _, page) in pages) RoundButton(icon, words, () => onPage(page), size: 40),
+        add,
+        RoundButton(settings.$1, settings.$2, onSettings, size: 40),
+      ];
+    }
+    return [
+      add,
+      Builder(
+        builder: (context) => RoundButton(Icons.more_horiz, L('เพิ่มเติม', 'More'), () {
+          final box = context.findRenderObject()! as RenderBox;
+          showDeeds(context, box.localToGlobal(Offset(0, box.size.height)), [
+            [for (final (icon, words, _, page) in pages) (icon: icon, words: words, act: (_, _) async => onPage(page), isDanger: false)],
+            [(icon: settings.$1, words: settings.$2, act: (_, _) async => onSettings(), isDanger: false)],
+          ]);
+        }, size: 40),
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +378,7 @@ class _Top extends StatelessWidget {
                 ),
               ),
             ),
-            RoundButton(Icons.settings_outlined, L('ตั้งค่า', 'Settings'), onSettings, size: 40),
+            ..._buttons(context, isWide: MediaQuery.sizeOf(context).width >= Home.wide),
           ],
         ),
         const SizedBox(height: 16),
@@ -254,10 +389,16 @@ class _Top extends StatelessWidget {
             one(Doing.waits, L('รอคุณ', 'waiting for you')),
             one(Doing.works, L('กำลังทำ', 'working')),
             one(Doing.finished, L('เสร็จแล้ว ยังไม่ได้อ่าน', 'finished, unread')),
+            one(Doing.login, L('ต้องล็อกอินใหม่', count(Doing.login) == 1 ? 'needs a new login' : 'need a new login')),
             one(Doing.free, L('ว่าง', 'free')),
             one(Doing.asleep, L('หลับ', 'asleep')),
           ],
         ),
+        if (onUnread != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Pill(L('อ่านตัวที่เสร็จแล้ว', 'Read the next finished one'), onUnread, icon: Icons.mark_chat_unread_outlined),
+          ),
         if (link.trouble?.kind == TroubleKind.unpaired)
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -367,13 +508,32 @@ class _Choice extends StatelessWidget {
 
 /// A computer, a team or a work: a tick for each session, and everybody in it once it is unfolded.
 class _Group extends StatelessWidget {
-  const _Group({required this.group, required this.isUnfolded, required this.open, required this.store, required this.onFold, required this.onPress});
+  const _Group({
+    required this.group,
+    required this.isUnfolded,
+    required this.open,
+    required this.store,
+    required this.turning,
+    required this.onFold,
+    required this.onPress,
+    required this.onTurn,
+    this.onNew,
+    this.help,
+  });
   final DeskGroup group;
   final bool isUnfolded;
   final String? open;
   final Store store;
+  final Set<String> turning;
   final VoidCallback onFold;
   final void Function(String id) onPress;
+  final void Function(ChatRow r) onTurn;
+
+  /// a new session on this computer. null: it is not offered here
+  final VoidCallback? onNew;
+
+  /// what helps all of them
+  final String? help;
 
   @override
   Widget build(BuildContext context) {
@@ -419,21 +579,34 @@ class _Group extends StatelessWidget {
             ),
           ),
         ),
+        if (isUnfolded && help != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Txt(help!, Role.label, color: t.text2),
+          ),
         if (isUnfolded)
           Padding(
             padding: const EdgeInsets.only(bottom: 18),
             child: LayoutBuilder(
               builder: (context, room) {
-                final across = max(1, room.maxWidth ~/ 270), width = (room.maxWidth - (across - 1) * 10) / across;
+                final across = max(1, room.maxWidth ~/ 300), width = (room.maxWidth - (across - 1) * 10) / across;
                 return Wrap(
                   spacing: 10,
                   runSpacing: 10,
                   children: [
                     for (final r in g.rows)
                       SizedBox(
+                        key: ValueKey(r.id),
                         width: width,
-                        child: _Box(row: r, isOpen: r.id == open, store: store, onPress: () => onPress(r.id)),
+                        child: _Box(
+                          row: r,
+                          isOpen: r.id == open,
+                          store: store,
+                          onPress: () => onPress(r.id),
+                          onTurn: turning.contains(r.id) ? null : () => onTurn(r),
+                        ),
                       ),
+                    if (onNew != null) Pill(L('เปิด session ใหม่ที่นี่', 'New session here'), onNew, icon: Icons.add),
                   ],
                 );
               },
@@ -459,25 +632,26 @@ class _Ticks extends StatelessWidget {
 }
 
 class _Box extends StatelessWidget {
-  const _Box({required this.row, required this.isOpen, required this.store, required this.onPress});
+  const _Box({required this.row, required this.isOpen, required this.store, required this.onPress, required this.onTurn});
   final ChatRow row;
   final bool isOpen;
   final Store store;
   final VoidCallback onPress;
+
+  /// to sleep, or awake. null: that is on its way
+  final VoidCallback? onTurn;
   @override
   Widget build(BuildContext context) {
-    final t = T.of(context), r = row, d = doingOf(r);
-    return Press(
+    final t = T.of(context), r = row, d = doingOf(r), sleeps = r.body.pane.isEmpty;
+    // (as in its menu: the others cannot sleep, and nobody is put to sleep in the middle of something by a slip of the finger)
+    final canTurn = r.body.agent == 'claude' && !r.isSilent && (d == Doing.free || d == Doing.asleep);
+    final who = Press(
       onTap: onPress,
       onMenu: (at) => chatMenu(context, store, r, at),
       label: '${r.name}, ${r.place}, ${rowLine(r)}',
-      child: Container(
+      radius: T.small,
+      child: Padding(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: t.card,
-          borderRadius: BorderRadius.circular(T.small),
-          border: Border.all(color: isOpen ? t.text2 : t.card),
-        ),
         child: Row(
           children: [
             Face(r.soul, size: 40, state: r.state, isSilent: r.isSilent, ground: t.card),
@@ -512,6 +686,7 @@ class _Box extends StatelessWidget {
                       Doing.waits => t.needs,
                       Doing.works => t.working,
                       Doing.finished => t.done,
+                      Doing.login => t.danger,
                       _ => t.text2,
                     },
                   ),
@@ -520,6 +695,25 @@ class _Box extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: t.card,
+        borderRadius: BorderRadius.circular(T.small),
+        border: Border.all(color: isOpen ? t.text2 : t.card),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: who),
+          if (canTurn)
+            RoundButton(
+              sleeps ? Icons.light_mode_outlined : Icons.bedtime_outlined,
+              sleeps ? L('ปลุก ${r.name}', 'Wake ${r.name}') : L('ให้ ${r.name} หลับ', 'Let ${r.name} sleep'),
+              onTurn,
+              ground: Colors.transparent,
+            ),
+        ],
       ),
     );
   }

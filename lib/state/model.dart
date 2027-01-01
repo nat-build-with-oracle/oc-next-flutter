@@ -34,6 +34,7 @@ class ChatRow {
     this.talked = 0,
     this.at,
     this.isSilent = false,
+    this.failure,
   });
   final Body body;
   final SoulLook soul;
@@ -56,6 +57,9 @@ class ChatRow {
 
   /// its computer does not answer for 45 seconds or more: shown as it was, dimmed, and nothing turns
   final bool isSilent;
+
+  /// why its last answer failed, when it did
+  final FailKind? failure;
   String get id => body.id;
 }
 

@@ -6,7 +6,9 @@ import 'package:oc_next/desk/groups.dart';
 import 'package:oc_next/door/trouble.dart';
 import 'package:oc_next/state/model.dart';
 import 'package:oc_next/ui/home.dart';
+import 'package:oc_next/ui/rooms_page.dart';
 import 'package:oc_next/ui/theme.dart';
+import 'package:oc_next/ui/tree_view.dart';
 import 'package:oc_next/words.dart';
 
 import '../support/fake_store.dart';
@@ -14,7 +16,7 @@ import '../support/fake_store.dart';
 void main() {
   setUp(() => lang = Lang.en);
 
-  Future<void> show(WidgetTester t, FakeStore s, double width, {double words = 1, double height = 1400, VoidCallback? onPairAgain}) async {
+  Future<void> show(WidgetTester t, FakeStore s, double width, {double words = 1, double height = 1400, VoidCallback? onPairAgain, ListLook? look}) async {
     t.view
       ..physicalSize = Size(width, height)
       ..devicePixelRatio = 1;
@@ -31,6 +33,7 @@ void main() {
             store: s,
             onDisconnect: () {},
             onPairAgain: onPairAgain,
+            look: look,
             chat: (_, id, ways) => Column(
               children: [
                 Text('chat $id'),
@@ -132,11 +135,111 @@ void main() {
     expect(again, 1);
   });
 
+  testWidgets('who needs a new login has a row of its own, and is not among those who wait', (t) async {
+    final s = FakeStore()..changeRow(Who.failed, failure: FailKind.login);
+    final rows = deskRows(s.listing(jobs: true));
+    expect(rows.where((r) => doingOf(r) == Doing.login).map((r) => r.id), [Who.failed]);
+    await show(t, s, 1300);
+    expect(find.text('1 needs a new login'), findsOneWidget);
+    expect(find.textContaining('Log in again'), findsNothing);
+    await t.tap(find.text('Needs a new login').first);
+    await t.pump();
+    expect(find.textContaining('Log in again'), findsOneWidget);
+  });
+
+  testWidgets('a button leads to what has finished and was not read, and is gone when all is read', (t) async {
+    final s = FakeStore(), button = find.text('Read the next finished one');
+    await show(t, s, 1300);
+    await t.tap(button);
+    await t.pump();
+    expect(doingOf(s.row(s.open!)!), Doing.finished);
+    for (final r in s.rows) {
+      s.changeRow(r.id, isUnread: false);
+    }
+    await t.pump();
+    expect(button, findsNothing);
+  });
+
+  testWidgets('one is woken and put to sleep from its box, and a new session has a button', (t) async {
+    final s = FakeStore(), look = ListLook();
+    await show(t, s, 1300, look: look);
+    look.change(() => look.turned.addAll(['desk:computers:attic', 'desk:computers:studio']));
+    await t.pump();
+    final wake = find.byTooltip('Wake River');
+    await t.ensureVisible(wake);
+    await t.tap(wake);
+    await t.pump(const Duration(milliseconds: 300));
+    expect(s.calls, contains('wake ${Who.asleep}'));
+    expect(s.open, isNull);
+    s.changeRow(Who.empty, state: ChatState.awake, isUnread: false);
+    await t.pump(const Duration(seconds: 1));
+    final sleep = find.byTooltip('Let Homekeeper sleep').first;
+    await t.ensureVisible(sleep);
+    await t.tap(sleep);
+    await t.pump(const Duration(milliseconds: 300));
+    expect(s.calls.where((c) => c.startsWith('sleep ')), hasLength(1));
+    expect(find.text('New session here'), findsNWidgets(2));
+    expect(find.byTooltip('New session'), findsOneWidget);
+  });
+
+  testWidgets('what was chosen and unfolded is kept', (t) async {
+    final s = FakeStore(), look = ListLook();
+    await show(t, s, 1300, look: look);
+    await t.tap(find.text('attic').last);
+    await t.tap(find.byIcon(Icons.group_outlined));
+    await t.pump();
+    expect(look.turned, {'desk:computers:attic'});
+    expect(look.toJson()['desk'], 'teams');
+    final next = ListLook()
+      ..read(look.toJson())
+      ..turned = {...look.turned};
+    await t.pumpWidget(const SizedBox());
+    await show(t, s, 1300, look: next);
+    expect(next.desk, 'teams');
+    await t.tap(find.byIcon(Icons.computer_outlined));
+    await t.pump();
+    expect(find.text('New session here'), findsOneWidget, reason: 'attic is still unfolded');
+  });
+
+  testWidgets('a page over it: no chat is read behind it, and the one from before comes back', (t) async {
+    final s = FakeStore();
+    await show(t, s, 1300);
+    s.open = Who.working;
+    await t.pump();
+    await t.tap(find.byTooltip('Rooms'));
+    await t.pumpAndSettle(const Duration(milliseconds: 50), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 2)).catchError((_) => 0);
+    expect(s.open, isNull);
+    await t.tap(find.byTooltip('Back').last);
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(s.open, Who.working);
+    expect(find.text('chat ${Who.working}'), findsOneWidget);
+    // a chat that is opened from in there is the one that is seen
+    await t.tap(find.byTooltip('Rooms'));
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    s.open = Who.unread;
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.byType(RoomsPage), findsNothing);
+    expect(find.text('chat ${Who.unread}'), findsOneWidget);
+  });
+
+  testWidgets('on a phone the pages and the settings are behind one button', (t) async {
+    final s = FakeStore();
+    await show(t, s, 320);
+    expect(find.byTooltip('Rooms'), findsNothing);
+    await t.tap(find.byTooltip('More'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Rooms'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
   testWidgets('nothing is too narrow for it, also with large words and in Thai', (t) async {
     for (final l in Lang.values) {
       lang = l;
       for (final (width, words) in [(320.0, 1.0), (390.0, 2.0), (700.0, 1.3), (1000.0, 2.0), (1600.0, 1.0)]) {
-        final s = FakeStore();
+        final s = FakeStore()..changeRow(Who.failed, failure: FailKind.login);
         await t.pumpWidget(const SizedBox());
         await show(t, s, width, words: words, height: 3000);
         for (final by in [Icons.group_outlined, Icons.work_outline, Icons.computer_outlined]) {

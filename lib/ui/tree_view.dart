@@ -20,7 +20,10 @@ class ListLook extends ChangeNotifier {
   /// how wide the list was made
   double? side;
 
-  /// parts of the tree that the person has opened or closed against what they are by themselves
+  /// Oracle Desk: what its rows are, by the name of a DeskBy
+  String? desk;
+
+  /// parts of the tree, and rows of Oracle Desk, that the person has opened or closed against what they are by themselves
   Set<String> turned = {};
 
   void change(VoidCallback what) {
@@ -35,13 +38,17 @@ class ListLook extends ChangeNotifier {
     asTree = j['tree'] == true;
     jobs = j['jobs'] == true;
     details = j['details'] != false;
+    desk = switch (j['desk']) {
+      final String s => s,
+      _ => null,
+    };
     side = switch (j['side']) {
       final num n when n.isFinite && n > 0 => n.toDouble(),
       _ => null,
     };
   }
 
-  Map<String, Object> toJson() => {'tree': asTree, 'jobs': jobs, 'details': details, 'side': ?side};
+  Map<String, Object> toJson() => {'tree': asTree, 'jobs': jobs, 'details': details, 'side': ?side, 'desk': ?desk};
 }
 
 /// One line of the list, not built yet. [sign]: what it shows; while that stays the same, so does the line. null: it is cheap, or not often there.

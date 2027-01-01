@@ -90,28 +90,30 @@ class FakeStore extends ChangeNotifier implements Store {
   }
 
   /// One chat as it was, but for this. Without [work] one that no longer works loses its work.
-  void changeRow(String id, {ChatState? state, String? line, Work? work, bool? isUnread, bool? isPinned, double? talked, bool? isSilent}) => change(() {
-    rows = [
-      for (final r in rows)
-        r.id != id
-            ? r
-            : ChatRow(
-                body: r.body,
-                soul: r.soul,
-                name: r.name,
-                place: r.place,
-                state: state ?? r.state,
-                line: line ?? r.line,
-                lineAuthor: r.lineAuthor,
-                work: work ?? ((state ?? r.state) == ChatState.working ? r.work : null),
-                isUnread: isUnread ?? r.isUnread,
-                isPinned: isPinned ?? r.isPinned,
-                talked: talked ?? r.talked,
-                at: r.at,
-                isSilent: isSilent ?? r.isSilent,
-              ),
-    ];
-  });
+  void changeRow(String id, {ChatState? state, String? line, Work? work, bool? isUnread, bool? isPinned, double? talked, bool? isSilent, FailKind? failure}) =>
+      change(() {
+        rows = [
+          for (final r in rows)
+            r.id != id
+                ? r
+                : ChatRow(
+                    body: r.body,
+                    soul: r.soul,
+                    name: r.name,
+                    place: r.place,
+                    state: state ?? r.state,
+                    line: line ?? r.line,
+                    lineAuthor: r.lineAuthor,
+                    work: work ?? ((state ?? r.state) == ChatState.working ? r.work : null),
+                    isUnread: isUnread ?? r.isUnread,
+                    isPinned: isPinned ?? r.isPinned,
+                    talked: talked ?? r.talked,
+                    at: r.at,
+                    isSilent: isSilent ?? r.isSilent,
+                    failure: failure ?? r.failure,
+                  ),
+        ];
+      });
 
   Future<void> _ask(String name, String rest) async {
     calls.add('$name $rest'.trim());

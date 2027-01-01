@@ -9,6 +9,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:oc_next/app.dart';
 import 'package:oc_next/state/keep.dart';
 import 'package:oc_next/state/pairing.dart';
+import 'package:oc_next/ui/rooms_page.dart';
 import 'package:oc_next/words.dart';
 
 /// Oracle Desk against a made-up Mac, as walk_test.dart does it with Oracle One; never against a real one.
@@ -64,5 +65,14 @@ void main() {
     await t.tap(words('Homekeeper').first);
     await until(t, words('asks you to pick'));
     await shot(t, '5-chat');
+    await t.tap(find.byTooltip('Rooms'));
+    await until(t, find.byType(RoomsPage));
+    await t.pump(const Duration(milliseconds: 600));
+    await shot(t, '6-rooms');
+    await t.tap(find.byTooltip('Back').last);
+    await until(t, words('asks you to pick'));
+    await t.tap(find.byTooltip('New session').first);
+    await t.pump(const Duration(milliseconds: 900));
+    await shot(t, '7-new');
   });
 }
