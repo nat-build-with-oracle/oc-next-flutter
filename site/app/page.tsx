@@ -61,7 +61,7 @@ export function Page({ lang, root, version, release }: { lang: Lang; root: strin
 
       <Section id="travel" title={say(w.travel)} lead={say(w.travelLead)}>
         <Travel
-          first={L('https, in your tailnet', 'https ใน tailnet')} second="ssh"
+          first={L('your private line (Tailscale)', 'ทางส่วนตัวของคุณ (Tailscale)')} second="ssh"
           from={<div><p className="display-font text-2xl">{L('The device in your hand', 'เครื่องในมือคุณ')}</p><p className="said mt-4">{L('Push what is finished', 'push อันที่เสร็จแล้วได้เลย')}</p><p className="mt-4 max-w-[34ch] text-quiet">{L('No ssh key is on it. Lost the phone? Forget every device on the Mac.', 'ไม่มีกุญแจ ssh อยู่ในนี้ มือถือหายก็กดยกเลิกทุกเครื่องบน Mac')}</p></div>}
           via={<div className="plate"><img src={`${root}img/icon.webp`} width={56} height={56} alt="" /><p className="display-font mt-3 text-2xl">{L('Oracle One on your Mac', 'Oracle One บน Mac')}</p><p className="mt-2 text-quiet">{L('The original app. It knows all your computers, and opens a door for this one.', 'แอปตัวหลัก รู้จักคอมทุกเครื่องของคุณ และเปิดประตูให้แอปนี้')}</p></div>}
           to={[computer('studio', [['Petkeeper', 'works'], ['Solis', 'free']]), computer('attic', [['River', 'free'], ['Solis', 'works'], ['Pigment', 'free']]), computer('garden', [['Homekeeper', 'waits']])]}
@@ -98,7 +98,7 @@ export function Page({ lang, root, version, release }: { lang: Lang; root: strin
       </Section>
 
       <Section id="key" title={say(w.key)} lead={say(w.keyLead)} tone="ink">
-        <Code file="lib/door/seal.dart" label={L('The code that makes the seals', 'โค้ดที่ทำตราประทับ')} lines={sealLines} notes={[
+        <Code file="lib/door/seal.dart" label={L('The code that makes the seals', 'โค้ดที่ทำตราประทับ')} show={L('Show the code', 'ดูโค้ด')} lines={sealLines} notes={[
           { from: 10, to: 10, title: L('The Mac proves itself first', 'Mac ต้องพิสูจน์ตัวก่อน'), body: L('The app makes up a number. Only who has the key can answer it rightly.', 'แอปสุ่มเลขขึ้นมา คนที่มีกุญแจเท่านั้นถึงจะตอบถูก') },
           { from: 13, to: 14, title: L('A seal for each request', 'หนึ่งคำขอ หนึ่งตรา'), body: L('It covers what is asked, where, and every letter of it. Changed on the way, it is refused.', 'ตราครอบทั้งคำสั่ง ที่อยู่ และเนื้อหาทุกตัวอักษร ถูกแก้กลางทางเมื่อไรก็ไม่ผ่าน') },
           { from: 21, to: 21, title: L('Nothing invented here', 'ไม่ได้คิดวิธีเอง'), body: L('HMAC with SHA-256, as everybody uses it. The key itself lies in the keychain or keystore of the device.', 'ใช้ HMAC กับ SHA-256 มาตรฐานทั่วไป ตัวกุญแจอยู่ใน keychain หรือ keystore ของเครื่อง') },
