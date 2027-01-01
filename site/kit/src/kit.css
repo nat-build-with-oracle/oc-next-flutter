@@ -1,0 +1,57 @@
+@import 'tailwindcss' source(none);
+@source './';
+@source '../../app';
+@plugin 'daisyui' { themes: false; }
+
+/* The colours of the app itself (lib/ui/theme.dart). */
+@plugin 'daisyui/theme' {
+  name: 'one-dark'; default: false; prefersdark: true; color-scheme: dark;
+  --color-base-100: #171717; --color-base-200: #0e0e0e; --color-base-300: #262626; --color-base-content: #f5f5f5;
+  --color-primary: #1084fe; --color-primary-content: #ffffff; --color-neutral: #f5f5f5; --color-neutral-content: #171717;
+  --color-secondary: #5cc3ce; --color-secondary-content: #0e0e0e; --color-accent: #e5b454; --color-accent-content: #171717;
+  --color-info: #7fc0ff; --color-info-content: #171717; --color-success: #38d591; --color-success-content: #0e0e0e;
+  --color-warning: #ff9f0a; --color-warning-content: #171717; --color-error: #ff6e7d; --color-error-content: #171717;
+  --radius-field: 999px; --radius-box: 1.375rem; --radius-selector: 999px; --size-field: 0.275rem; --border: 1px; --depth: 0; --noise: 0;
+}
+@plugin 'daisyui/theme' {
+  name: 'one-light'; default: true; color-scheme: light;
+  --color-base-100: #ffffff; --color-base-200: #f2f1ee; --color-base-300: #e1e0db; --color-base-content: #0b0b0c;
+  --color-primary: #0b63c1; --color-primary-content: #ffffff; --color-neutral: #0b0b0c; --color-neutral-content: #ffffff;
+  --color-secondary: #0b7682; --color-secondary-content: #ffffff; --color-accent: #a86400; --color-accent-content: #ffffff;
+  --color-info: #0b63c1; --color-info-content: #ffffff; --color-success: #006f3d; --color-success-content: #ffffff;
+  --color-warning: #8f5300; --color-warning-content: #ffffff; --color-error: #b91f2a; --color-error-content: #ffffff;
+  --radius-field: 999px; --radius-box: 1.375rem; --radius-selector: 999px; --size-field: 0.275rem; --border: 1px; --depth: 0; --noise: 0;
+}
+
+@theme {
+  --font-sans: 'Anuphan Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-waits: var(--color-warning);
+}
+@theme inline { --color-quiet: color-mix(in oklab, var(--color-base-content) 68%, var(--color-base-100)); }
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { line-height: 1.6; overflow-wrap: break-word; }
+  h1, h2, h3 { --tw-leading: 1.14; line-height: 1.14; letter-spacing: -0.015em; }
+  :lang(th) :is(h1, h2, h3) { --tw-leading: 1.4; line-height: 1.4 !important; letter-spacing: 0; }
+  :focus-visible { outline: 2px solid var(--color-info); outline-offset: 3px; }
+}
+@layer components {
+  .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+  .display { font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.025em; }
+  .display span:lang(th) { display: inline-block; white-space: nowrap; margin-right: 0.24em; }
+  @media (min-width: 48rem) { .display span { display: block; white-space: nowrap; } }
+  :lang(th) .display { line-height: 1.32; letter-spacing: 0; font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem); }
+  .shot { height: auto; max-width: 100%; border: 1px solid color-mix(in oklab, var(--color-base-content) 16%, transparent); }
+  .shot-desk { border-radius: 12px; }
+  .shot-tablet { border-radius: 22px; }
+  .shot-phone { border-radius: 34px; }
+
+  .face { position: relative; display: inline-grid; flex: none; }
+  .face-body { display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 600; }
+  .face-sleeps { opacity: 0.45; }
+  .face-ring { position: absolute; inset: -5px; animation: turn 2.4s linear infinite; }
+  .face-dot { position: absolute; right: -2px; bottom: -2px; width: 32%; height: 32%; border-radius: 50%; background: #ff9f0a; border: 3px solid var(--color-base-100); box-sizing: content-box; }
+}
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .face-ring { animation: none; } html { scroll-behavior: auto; } }

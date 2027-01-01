@@ -1,0 +1,22 @@
+{
+  "name": "oracle-one-site",
+  "private": true,
+  "type": "module",
+  "workspaces": ["kit", "app"],
+  "scripts": {
+    "build": "bun run app/build.tsx",
+    "check": "tsc --noEmit && bun test"
+  },
+  "devDependencies": {
+    "@fontsource-variable/anuphan": "^6.0.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "daisyui": "5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  }
+}

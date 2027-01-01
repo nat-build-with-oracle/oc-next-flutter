@@ -1,0 +1,15 @@
+.envrc
+.envrc.*
+.env
+.DS_Store
+/wt/
+ψ/learn/**/origin
+
+# Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+/build/
+/coverage/
+.idea/
+*.iml
+*.log

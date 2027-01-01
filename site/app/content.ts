@@ -1,0 +1,56 @@
+import { both, type Menu } from '@oracle-one/kit'
+
+export const repo = 'https://github.com/nat-build-with-oracle/oc-next-flutter'
+export const macApp = 'https://github.com/nat-build-with-oracle/oc-next'
+
+export const menu: Menu = {
+  home: { to: './', words: both('Oracle One', 'Oracle One') },
+  items: [
+    { to: '#devices', words: both('Devices', 'ใช้บนเครื่องไหน') },
+    { to: '#inside', words: both('What it does', 'ทำอะไรได้') },
+    { to: '#key', words: both('Your key', 'กุญแจของคุณ') },
+    { to: '#connect', words: both('Connect', 'เริ่มใช้') },
+  ],
+  source: { to: repo, words: both('Source code', 'ซอร์สโค้ด') },
+}
+
+export const words = {
+  title: both('Oracle One: every oracle, on every computer, in one place', 'Oracle One: oracle ทุกตัว ทุกเครื่อง ในที่เดียว'),
+  about: both(
+    'Read along and write to your Claude Code and Codex sessions from iPhone, iPad, Android, Mac, Windows and Linux. Free and open source.',
+    'อ่านและคุยกับ Claude Code และ Codex ของคุณได้จาก iPhone, iPad, Android, Mac, Windows และ Linux ใช้ฟรีและเป็นโอเพนซอร์ส',
+  ),
+  /** a line may break only at | : Thai has no spaces to break at */
+  h1: both('Every oracle,|on every computer,|in one place', 'oracle ทุกตัว|ทุกเครื่อง|ในที่เดียว'),
+  lead: both(
+    'Your Claude Code and Codex sessions keep working on your computers. Oracle One lets you read along, answer and write to them from the device in your hand.',
+    'Claude Code และ Codex ทำงานอยู่บนคอมของคุณ Oracle One ให้คุณตามอ่าน ตอบ และสั่งงานได้จากเครื่องที่อยู่ในมือ',
+  ),
+  start: both('Connect to your Mac', 'ต่อกับ Mac ของคุณ'),
+  heroAlt: both('Oracle One on a Mac: the list of oracles beside an open chat with River', 'Oracle One บน Mac: รายชื่อ oracle อยู่ข้างแชตที่เปิดกับ River'),
+  heroPhoneAlt: both('The same list on an iPhone', 'รายชื่อเดียวกันบน iPhone'),
+
+  glance: both('You see at once who needs you', 'เห็นทันทีว่าใครรอคุณอยู่'),
+  glanceLead: both(
+    'A turning ring means it works. An orange dot means it waits for your answer, and it stands on top. Free needs no mark.',
+    'วงแหวนหมุนคือกำลังทำงาน จุดส้มคือรอคำตอบจากคุณ และจะขึ้นมาอยู่บนสุด ส่วนคนที่ว่างไม่ต้องมีเครื่องหมายอะไร',
+  ),
+
+  devices: both('The same app on all of them', 'แอปเดียวกันบนทุกเครื่อง'),
+  devicesLead: both('One code base in Flutter. These are real pictures of it, taken with made-up oracles.', 'โค้ดชุดเดียว เขียนด้วย Flutter รูปทั้งหมดถ่ายจากแอปจริง ใช้ oracle สมมติ'),
+
+  inside: both('More than reading along', 'ทำได้มากกว่าตามอ่าน'),
+  key: both('Your key is never sent', 'กุญแจของคุณไม่ถูกส่งออกไปไหน'),
+  keyLead: both(
+    'The app does not log in to your computers. It asks the Oracle One on your Mac, over your own Tailscale network.',
+    'แอปไม่ได้ล็อกอินเข้าคอมของคุณ มันถาม Oracle One บน Mac ผ่านเครือข่าย Tailscale ของคุณเอง',
+  ),
+  connect: both('Three steps, once', 'สามขั้น ทำครั้งเดียว'),
+  connectLead: both('You need a Mac with Oracle One and Tailscale on both devices.', 'ต้องมี Mac ที่ลง Oracle One และเปิด Tailscale ทั้งสองเครื่อง'),
+  stores: both(
+    'It is not in the App Store or on Google Play yet: you build it from the source. It is new, and was tested with made-up oracles on simulators and test machines.',
+    'ตอนนี้ยังไม่มีใน App Store หรือ Google Play ต้อง build จากซอร์สโค้ดเอง แอปยังใหม่ ทดสอบกับ oracle สมมติบนเครื่องจำลองและเครื่องทดสอบ',
+  ),
+  build: both('How to build it', 'วิธี build'),
+  foot: both('Oracle One in Flutter, by Nat and his oracles. MIT licence.', 'Oracle One ฉบับ Flutter โดย Nat และเหล่า oracle สัญญาอนุญาต MIT'),
+}

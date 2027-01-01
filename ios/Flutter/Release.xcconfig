@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+// lipo of Xcode 27 says no to two architectures at once, and Flutter 3.41 asks it just that. Every Mac that runs it has an arm64 simulator
+ARCHS[sdk=iphonesimulator*] = arm64

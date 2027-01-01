@@ -1,0 +1,52 @@
+import { expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { renderToStaticMarkup } from 'react-dom/server'
+import * as kit from '@oracle-one/kit'
+import { html } from '../build'
+import { menu, words } from '../content'
+
+const pages = { en: html('en'), th: html('th') }
+
+test('the kit gives what a page needs', () => {
+  expect(Object.keys(kit).sort()).toEqual(['ChatRow', 'Face', 'Feature', 'Pick', 'Section', 'Shot', 'SiteShell', 'Steps', 'both', 'colorOf'])
+})
+
+test('no script, and nothing that is fetched from elsewhere', () => {
+  for (const p of Object.values(pages)) {
+    expect(p).not.toContain('<script')
+    expect([...p.matchAll(/(?:src|href)="(\/[^"]*)"/g)].map(m => m[1])).toEqual([])
+    expect([...p.matchAll(/(?:src|rel="stylesheet" href)="(https?:[^"]*)"/g)].map(m => m[1])).toEqual([])
+  }
+})
+
+test('head, phone and foot show one menu, and each of its ways leads somewhere', () => {
+  for (const p of Object.values(pages)) for (const m of menu.items) {
+    expect(p.split(`href="${m.to}"`).length - 1).toBeGreaterThanOrEqual(3)
+    expect(p).toContain(`id="${m.to.slice(1)}"`)
+  }
+})
+
+test('every picture is there, with its size and words for who cannot see it', () => {
+  for (const p of Object.values(pages)) for (const [tag] of p.matchAll(/<img[^>]*>/g)) {
+    const src = /src="([^"]*)"/.exec(tag)![1]!
+    expect(existsSync(join(import.meta.dir, '../public', src.replace(/^(\.\.?\/)+/, '')))).toBe(true)
+    expect(tag).toMatch(/width="\d+"/)
+    expect(tag).toMatch(src.includes('icon') ? /alt=""/ : /alt="[^"]{5,}"/)
+  }
+})
+
+test('the Thai page is Thai: no sentence of the English one is left in it', () => {
+  for (const [name, w] of Object.entries(words)) if (w.en !== w.th) expect({ name, isThere: pages.th.includes(w.en.split('|')[0]!) && name !== 'about' }).toEqual({ name, isThere: false })
+  expect(pages.th).toContain('<html lang="th">')
+})
+
+test('one head on a page, and an oracle has the colour it has in the app', () => {
+  for (const p of Object.values(pages)) expect(p.match(/<h1/g)).toHaveLength(1)
+  // (from test/state/listing_test.dart and the pictures: Homekeeper is violet, Petkeeper teal)
+  expect([kit.colorOf('Homekeeper'), kit.colorOf('Petkeeper')]).toEqual(['#8A4F9D', '#2F7F8E'])
+})
+
+test('a page cannot do without its frame: the kit draws the head', () => {
+  expect(renderToStaticMarkup(<kit.Section id="a" title="A">b</kit.Section>)).not.toContain('<header')
+})

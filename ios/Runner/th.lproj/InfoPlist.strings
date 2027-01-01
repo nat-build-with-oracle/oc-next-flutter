@@ -1,0 +1,4 @@
+/* why the app asks for the camera */
+"NSCameraUsageDescription" = "ใช้สแกน QR ที่ Oracle One แสดงบน Mac ของคุณ";
+/* why the app asks for pictures */
+"NSPhotoLibraryUsageDescription" = "ใช้ส่งรูปและวิดีโอที่คุณเลือกให้ oracle";

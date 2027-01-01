@@ -1,0 +1,161 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oc_next/app.dart';
+import 'package:oc_next/state/keep.dart';
+import 'package:oc_next/state/pairing.dart';
+import 'package:oc_next/ui/connect_page.dart';
+import 'package:oc_next/ui/home.dart';
+
+/// A safe that can be locked.
+class _Vault extends MemoryVault {
+  _Vault([super.kept]);
+  bool isLocked = false;
+  Completer<void>? wait;
+  @override
+  Future<void> clear() async {
+    await wait?.future;
+    if (isLocked) throw const VaultTrouble();
+    await super.clear();
+  }
+}
+
+Pairing _mac(String name, [String key = 'old']) => Pairing(address: Uri.parse('https://$name.example.ts.net:4749'), key: key);
+
+/// From the key to the list and back out. Nobody answers here: a test has no network.
+void main() {
+  late _Vault vault;
+  late MemoryKeep keep, looks;
+  setUp(() {
+    vault = _Vault(_mac('studio'));
+    keep = MemoryKeep();
+    looks = MemoryKeep();
+  });
+
+  Future<void> settle(WidgetTester t) async {
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> start(WidgetTester t) async {
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(OneApp(vault: vault, keep: keep, looks: looks));
+    await settle(t);
+    addTearDown(() => t.pumpWidget(const SizedBox()));
+  }
+
+  Home home(WidgetTester t) => t.widget<Home>(find.byType(Home));
+  ConnectPage connect(WidgetTester t) => t.widget<ConnectPage>(find.byType(ConnectPage));
+  String draft(WidgetTester t) => home(t).store.conversation('a').draft;
+
+  Future<void> pair(WidgetTester t, Pairing p) async {
+    unawaited(connect(t).onPaired(p));
+    await settle(t);
+  }
+
+  Future<void> writeAndPairAgain(WidgetTester t) async {
+    await start(t);
+    home(t).store.conversation('a').draft = 'half a sentence';
+    home(t).onPairAgain!();
+    await settle(t);
+    expect('${connect(t).again}', 'https://studio.example.ts.net:4749');
+  }
+
+  testWidgets('pairing again with the same Mac: what was written here goes on', (t) async {
+    await writeAndPairAgain(t);
+    await pair(t, _mac('studio', 'new'));
+    expect(draft(t), 'half a sentence');
+    expect((await vault.read())!.key, 'new');
+  });
+
+  testWidgets('there is a way back without a new key', (t) async {
+    await writeAndPairAgain(t);
+    await t.tap(find.byTooltip('Back'));
+    await settle(t);
+    expect(draft(t), 'half a sentence');
+    expect((await vault.read())!.key, 'old');
+  });
+
+  testWidgets('another Mac gets nothing of it', (t) async {
+    await writeAndPairAgain(t);
+    await pair(t, _mac('attic'));
+    expect(draft(t), isEmpty);
+    expect('${keep.of(_mac('attic').address).all}', isNot(contains('half a sentence')));
+    // and who comes back to the first one finds it there
+    home(t).onPairAgain!();
+    await settle(t);
+    await pair(t, _mac('studio', 'new'));
+    expect(draft(t), 'half a sentence');
+  });
+
+  testWidgets('a pairing that was lost: the same Mac goes on, another one gets nothing', (t) async {
+    await start(t);
+    home(t).store.conversation('a').draft = 'half a sentence';
+    await t.pumpWidget(const SizedBox());
+    await vault.clear();
+    await start(t);
+    expect(connect(t).again, isNull);
+    await pair(t, _mac('studio', 'new'));
+    expect(draft(t), 'half a sentence');
+    await t.pumpWidget(const SizedBox());
+    await vault.clear();
+    await start(t);
+    await pair(t, _mac('attic'));
+    expect(draft(t), isEmpty);
+  });
+
+  testWidgets('disconnected: the key and the words are gone', (t) async {
+    await start(t);
+    home(t).store.conversation('a').draft = 'half a sentence';
+    vault.wait = Completer();
+    home(t).onDisconnect();
+    await settle(t);
+    // (not before it is so)
+    expect(find.byType(ConnectPage), findsNothing);
+    vault.wait!.complete();
+    await settle(t);
+    expect((connect(t).onForget, connect(t).onBack, connect(t).again), (null, null, null));
+    expect(await vault.read(), isNull);
+    expect([
+      for (final k in [keep, ...keep.macs.values]) ...k.all.keys,
+    ], isEmpty);
+    expect(looks.all, isEmpty);
+  });
+
+  testWidgets('a key that would not go: it is said, it is not used again, and it can be tried again', (t) async {
+    await start(t);
+    home(t).store.conversation('a').draft = 'half a sentence';
+    vault.isLocked = true;
+    home(t).onDisconnect();
+    await settle(t);
+    final said = find.textContaining('still on this device');
+    expect(said, findsOneWidget);
+    expect([
+      for (final k in [keep, ...keep.macs.values]) ...k.all.keys,
+    ], isEmpty);
+    // the next start does not connect with it, and says it again
+    await start(t);
+    expect(find.byType(Home), findsNothing);
+    expect(said, findsOneWidget);
+    vault.isLocked = false;
+    await t.tap(find.text('Try to remove it again'));
+    await settle(t);
+    expect(said, findsNothing);
+    expect(await vault.read(), isNull);
+    expect(looks.all, isEmpty);
+  });
+
+  testWidgets('after a key that would not go, a new pairing counts', (t) async {
+    await start(t);
+    vault.isLocked = true;
+    home(t).onDisconnect();
+    await settle(t);
+    await pair(t, _mac('attic', 'new'));
+    expect(find.byType(Home), findsOneWidget);
+    await start(t);
+    expect(find.byType(Home), findsOneWidget);
+    expect((await vault.read())!.key, 'new');
+  });
+}

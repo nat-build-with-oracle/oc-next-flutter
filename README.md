@@ -1,0 +1,68 @@
+# Oracle One in Flutter
+
+A Flutter client of [oc-next](https://github.com/nat-build-with-oracle/oc-next) for iOS, Android, macOS, Windows and Linux: all your
+oracles on all your computers, read live and written to, as in Oracle One on the iPad.
+
+**[The page](https://nat-build-with-oracle.github.io/oc-next-flutter/)** · [ภาษาไทย](https://nat-build-with-oracle.github.io/oc-next-flutter/th/)
+
+![Oracle One on a Mac](docs/pictures/new-mac.jpg)
+
+The list, also as a tree, the chats with their questions and steps, details, new sessions and worktrees, rooms, missions, canvases, and files
+of every kind. It is new: it was walked through on simulators and test machines with made-up oracles, and is in no store yet.
+
+It has no ssh and no server of its own. It asks the **Oracle One of a Mac, through its door**, over https on your own tailnet.
+
+## Connect to your Mac
+
+1. On the Mac: Oracle One, Settings, iPad: open the door. It shows a code.
+2. Here: scan that code, or paste its link, or type the address and the key.
+
+The key goes into the keychain or keystore of the device and nowhere else, and it is never sent: every request carries a seal made with it.
+
+## Build
+
+Flutter 3.41.9.
+
+| for | on | command |
+|---|---|---|
+| macOS | a Mac with Xcode | `flutter build macos` |
+| iOS | a Mac with Xcode | `flutter build ios --no-codesign` |
+| Android | anything with the Android SDK | `flutter build apk` |
+| Linux | Linux, with `clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev` | `flutter build linux` |
+| Windows | Windows, with Visual Studio's C++ tools | `flutter build windows` |
+
+Nobody builds Linux or Windows on a Mac: the workflow `check` does both on machines of GitHub, and the tests with them.
+
+## Try it without a real Mac
+
+Oracle One can play a Mac with made-up computers. Build it in oc-next (`swift build --product OracleOne` in `native/`), then:
+
+```bash
+tool/made-up-mac.sh PATH/TO/OracleOne 47993     # ten minutes; the key of its door is the word: stage
+flutter run -d macos                            # address http://127.0.0.1:47993
+```
+
+In an Android emulator the address is `http://10.0.2.2:47993`. Plain http works for these two alone, the second one in debug builds only.
+
+**Never use 4749 and 4750**: those are the door of a real Mac. And never start `OracleOne` without `--do`: then it is the real app.
+
+## Tests
+
+```bash
+flutter analyze && flutter test
+DOOR=http://127.0.0.1:47993 flutter test test/door/live_check.dart   # against the made-up Mac
+```
+
+## How it is made
+
+| folder | what |
+|---|---|
+| `lib/door` | the door in plain Dart: seal, wire, the live line, who is there. No Flutter |
+| `lib/state` | rows, chats, bubbles and questions out of what the door tells |
+| `lib/ui` | the screens |
+| `tool` | the made-up Mac, the icons |
+| `site` | the page: `kit` has the parts (React, daisyUI, Tailwind), `app` puts them together. `bun install && bun run build` makes plain HTML without a script |
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

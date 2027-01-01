@@ -1,0 +1,40 @@
+name: check
+on:
+  workflow_dispatch:
+  pull_request:
+    paths-ignore: ['site/**', 'docs/**', '**.md']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, system: linux, out: build/linux/x64/release/bundle }
+          - { os: windows-latest, system: windows, out: build/windows/x64/runner/Release }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Flutter, as it is on our Macs
+        run: |
+          git clone --quiet --depth 1 --branch 3.41.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - if: matrix.system == 'linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      # the app itself, opened and used there, with pictures of it
+      - if: matrix.system == 'linux'
+        run: sudo apt-get install -y -qq xvfb && xvfb-run -a flutter test integration_test/walk_test.dart -d linux --dart-define='FIXTURES=${{ github.workspace }}/test/fixtures' --dart-define='SHOTS=${{ github.workspace }}/shots'
+      - if: matrix.system == 'windows'
+        run: flutter test integration_test/walk_test.dart -d windows --dart-define='FIXTURES=${{ github.workspace }}/test/fixtures' --dart-define='SHOTS=${{ github.workspace }}/shots'
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "pictures-${{ matrix.system }}", path: shots, if-no-files-found: warn, retention-days: 7 }
+      - run: flutter build ${{ matrix.system }} --release
+      - uses: actions/upload-artifact@v7
+        with: { name: "oracle-one-${{ matrix.system }}", path: "${{ matrix.out }}", retention-days: 7 }
