@@ -71,8 +71,16 @@ void main() {
     await shot(t, '6-rooms');
     await t.tap(find.byTooltip('Back').last);
     await until(t, words('asks you to pick'));
+    // (a page that still slides away takes no press)
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    final task = find.byType(TextField).evaluate().length;
     await t.tap(find.byTooltip('New session').first);
-    await t.pump(const Duration(milliseconds: 900));
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(TextField).evaluate().length, greaterThan(task), reason: 'the form of a new session stands there');
     await shot(t, '7-new');
   });
 }
