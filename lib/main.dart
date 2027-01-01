@@ -18,7 +18,10 @@ Future<void> _windowStands() async {
   await Future<void>.delayed(const Duration(milliseconds: 300));
 }
 
-Future<void> main() async {
+Future<void> main() => start();
+
+/// [isDesk]: as Oracle Desk (main_desk.dart)
+Future<void> start({bool isDesk = false}) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kDebugMode && _madeUp.isNotEmpty) {
     return runApp(
@@ -27,6 +30,7 @@ Future<void> main() async {
         keep: MemoryKeep(),
         looks: MemoryKeep(),
         opens: _open.isEmpty ? null : _open,
+        isDesk: isDesk,
       ),
     );
   }
@@ -37,6 +41,7 @@ Future<void> main() async {
       keep: FileKeep(await keptFolder(own)),
       looks: FileKeep(Directory('$own/looks')),
       stands: Platform.isLinux ? _windowStands : null,
+      isDesk: isDesk,
     ),
   );
 }
