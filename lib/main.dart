@@ -12,6 +12,12 @@ import 'state/pairing.dart';
 /// it is kept. `--dart-define=OPEN=ID` opens a chat there.
 const _madeUp = String.fromEnvironment('MADE_UP'), _open = String.fromEnvironment('OPEN');
 
+/// The first picture is there, and the system had a moment to put the window on the screen.
+Future<void> _windowStands() async {
+  await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+  await Future<void>.delayed(const Duration(milliseconds: 300));
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kDebugMode && _madeUp.isNotEmpty) {
@@ -25,5 +31,12 @@ Future<void> main() async {
     );
   }
   final own = (await getApplicationSupportDirectory()).path;
-  runApp(OneApp(vault: const SecureVault(), keep: FileKeep(await keptFolder(own)), looks: FileKeep(Directory('$own/looks'))));
+  runApp(
+    OneApp(
+      vault: const SecureVault(),
+      keep: FileKeep(await keptFolder(own)),
+      looks: FileKeep(Directory('$own/looks')),
+      stands: Platform.isLinux ? _windowStands : null,
+    ),
+  );
 }
