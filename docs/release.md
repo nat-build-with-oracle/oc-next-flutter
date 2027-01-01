@@ -11,7 +11,7 @@ The first files to try. It is new: it was walked through on simulators and test 
 
 iPhone and iPad: build it from the source, Apple allows no other way without a store.
 
-**Let an AI set it up with you:** [docs/setup.th.md](https://github.com/nat-build-with-oracle/oc-next-flutter/blob/main/docs/setup.th.md) has a page of words to paste (in Thai).
+**Let an AI set it up with you:** [docs/setup.md](https://github.com/nat-build-with-oracle/oc-next-flutter/blob/main/docs/setup.md) has a page of words to paste ([ภาษาไทย](https://github.com/nat-build-with-oracle/oc-next-flutter/blob/main/docs/setup.th.md)).
 
 You need a Mac with Oracle One and Tailscale on both devices. What you write there goes to your real oracles.
 

@@ -3,7 +3,7 @@ import { both, type Menu } from '@oracle-one/kit'
 export const repo = 'https://github.com/nat-build-with-oracle/oc-next-flutter'
 export const releases = `${repo}/releases`
 /** a page of words for an AI, which then sets it up with the person */
-export const setup = `${repo}/blob/main/docs/setup.th.md`
+export const setup = both(`${repo}/blob/main/docs/setup.md`, `${repo}/blob/main/docs/setup.th.md`)
 export const macApp = 'https://github.com/nat-build-with-oracle/oc-next'
 
 export const menu: Menu = {
