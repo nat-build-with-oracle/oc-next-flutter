@@ -87,6 +87,13 @@ test('each system has its own file, and nothing leads to one that is not there',
   expect(fileOf({ tag, files: [] }, 'One', 'android.apk')).toBeNull()
 })
 
+test('no button for a file bears the name of the other app, the one the Mac needs', () => {
+  const tag = 'v1', p = html('en', '', 'site.css', { tag, files: [`OracleOneFlutter-${tag}-macos-arm64.zip`] })
+  const button = /<a [^>]*releases\/download[^>]*>(.*?)<\/a>/.exec(p)!
+  expect(button[1]!.replace(/<[^>]+>/g, '')).toBe('One Flutter .zip')
+  expect(button[0]).toContain('Get Oracle One Flutter for Mac')
+})
+
 test('what one needs is said before the first download', () => {
   for (const p of Object.values(pages)) {
     const need = p.indexOf('macOS 26')
