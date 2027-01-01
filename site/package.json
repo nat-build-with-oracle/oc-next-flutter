@@ -9,6 +9,8 @@
   },
   "devDependencies": {
     "@fontsource-variable/anuphan": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/mitr": "^6.0.3",
     "@tailwindcss/cli": "^4.3.5",
     "@types/bun": "^1.5.0",
     "@types/react": "^19.3.4",

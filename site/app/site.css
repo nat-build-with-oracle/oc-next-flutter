@@ -2,3 +2,9 @@
 
 @font-face { font-family: 'Anuphan Variable'; src: url('./fonts/anuphan-latin.woff2') format('woff2'); font-weight: 100 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Anuphan Variable'; src: url('./fonts/anuphan-thai.woff2') format('woff2'); font-weight: 100 700; font-display: swap; unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+
+@font-face { font-family: 'Mitr'; src: url('./fonts/mitr-latin-500.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2122; }
+@font-face { font-family: 'Mitr'; src: url('./fonts/mitr-thai-500.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Mitr'; src: url('./fonts/mitr-latin-600.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2122; }
+@font-face { font-family: 'Mitr'; src: url('./fonts/mitr-thai-600.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/plex-mono.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
