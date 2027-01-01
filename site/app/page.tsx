@@ -1,9 +1,10 @@
-import { Code, Drop, Face, Friends, Pointed, Section, Shot, SiteShell, Steps, Travel, type Both, type Lang, type ShotProps } from '@oracle-one/kit'
+import { Code, Drop, Face, Friends, Pick, Pointed, Section, Shot, SiteShell, Steps, Travel, type Both, type Lang, type ShotProps } from '@oracle-one/kit'
 import { macApp, menu, releases, repo, sealLines, setup, words as w } from './content'
+import { fileOf, type Release } from './files'
 
 const sizes = { 'mac-question': [1400, 1383], mac: [1600, 1105], iphone: [600, 1304], ipad: [1100, 1595], android: [600, 1333], windows: [1028, 721], linux: [1100, 760], ask: [600, 790], tree: [600, 1000], mission: [600, 1000], new: [600, 1000] } as const
 
-export function Page({ lang, root, version }: { lang: Lang; root: string; version: string }) {
+export function Page({ lang, root, version, release }: { lang: Lang; root: string; version: string; release: Release | null }) {
   const L = (en: string, th: string) => (lang === 'th' ? th : en), say = (b: Both) => b[lang]
   const shot = (file: string, alt: string, more: Partial<ShotProps> = {}) => {
     const on = file.split('-')[0] as keyof typeof sizes, [width, height] = sizes[file as 'mac'] ?? sizes[on]
@@ -20,6 +21,7 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
     ['windows-question', 'Windows', '9 / 17', L('A question on Windows, in light colours', 'คำถามบน Windows ในโหมดสว่าง')],
     ['linux-question', 'Linux', '17 / 25', L('A question on Linux, in light colours', 'คำถามบน Linux ในโหมดสว่าง')],
   ]
+  const one = (file: string, alt: string) => <div className="flex justify-center">{shot(file, alt, { className: `lifted ${file.startsWith('iphone') || file.startsWith('android') ? 'w-64' : 'w-full max-w-xl'}` })}</div>
   const computer = (name: string, who: [string, 'works' | 'waits' | 'free'][]) => <div className="plate flex items-center gap-4"><b className="display-font mr-auto text-xl">{name}</b>{who.map(([n, s]) => <Face key={n} name={n} state={s} size={40} says={`${n}: ${s === 'works' ? L('works', 'กำลังทำงาน') : s === 'waits' ? L('waits for you', 'รอคุณ') : L('free', 'ว่าง')}`} />)}</div>
   return (
     <SiteShell
@@ -38,8 +40,12 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
                 <a className="btn btn-primary btn-lg" href="#download">{say(w.start)}</a>
                 <a className="btn btn-ghost btn-lg" href={repo}>{say(menu.source.words)}</a>
               </p>
+              <p className="mt-5 max-w-[46ch]">{say(w.need)} <a className="link -my-2 inline-block py-2 whitespace-nowrap" href="#connect">{say(w.how)}</a></p>
             </div>
-            <div className="opening-friends"><Friends src={`${root}img/cats.webp`} alt={L('A cat and a small robot cat talk with each other', 'แมวกับหุ่นยนต์แมวตัวเล็กกำลังคุยกัน')} width={967} height={668} /></div>
+            <div className="opening-friends">
+              <div className="opening-phone">{shot('iphone-list', say(w.heroPhoneAlt), { eager: true, className: 'lifted' })}</div>
+              <Friends src={`${root}img/cats.webp`} alt={L('A cat and a small robot cat talk with each other', 'แมวกับหุ่นยนต์แมวตัวเล็กกำลังคุยกัน')} width={967} height={668} />
+            </div>
           </div>
           <div className="mt-14 md:mt-16">
             <Pointed ratio={1400 / 1383} picture={shot('mac-question', say(w.heroAlt), { eager: true, className: 'lifted' })} points={[
@@ -100,7 +106,13 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
       </Section>
 
       <Section id="devices" title={say(w.devices)} lead={say(w.devicesLead)} tone="leaf">
-        <div className="family">
+        <div className="lg:hidden">
+          <Pick name="device" label={L('Choose a device', 'เลือกเครื่อง')} items={[
+            { words: 'iPhone', body: one('iphone-question', family[1]![3]) }, { words: 'iPad', body: one('ipad-question', family[0]![3]) }, { words: 'Android', body: one('android-list', family[2]![3]) },
+            { words: 'Mac', body: one('mac-details', desks[0]![3]) }, { words: 'Windows', body: one('windows-question', desks[1]![3]) }, { words: 'Linux', body: one('linux-question', desks[2]![3]) },
+          ]} />
+        </div>
+        <div className="family hidden lg:grid">
           {[...family.map(f => [...f, '1'] as const), ...desks.map(f => [...f, '2'] as const)].map(([file, name, col, alt, row]) => (
             <figure key={file} className={row === '2' ? 'is-wide' : ''} style={{ '--col': col, '--row': row } as React.CSSProperties}>{shot(file, alt, { className: 'lifted' })}<figcaption>{name}</figcaption></figure>
           ))}
@@ -109,7 +121,7 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
 
       <Section id="connect" title={say(w.connect)} lead={say(w.connectLead)}>
         <Steps items={[
-          { title: L('Open the door on your Mac', 'เปิดประตูบน Mac'), body: <p>{L('In ', 'ใน ')}<a className="link link-info inline-flex" href={macApp}>{L('Oracle One for Mac', 'Oracle One สำหรับ Mac')}</a>{L(', open Settings > iPad. It shows a code.', ' เข้า Settings > iPad จะมี QR ขึ้นมา')}</p> },
+          { title: L('Open the door on your Mac', 'เปิดประตูบน Mac'), body: <p><a className="link link-info inline-flex" href={macApp}>{L('Download Oracle One for Mac', 'โหลด Oracle One สำหรับ Mac')}</a>{L(' and open it. Settings > iPad shows a code.', ' แล้วเปิด เข้า Settings > iPad จะมี QR ขึ้นมา')}</p> },
           { title: L('Scan it here', 'สแกนด้วยเครื่องนี้'), body: <p>{L('Press "Scan the code". On Windows and Linux, paste the link instead.', 'กด "สแกน QR จากคอม" ถ้าใช้ Windows หรือ Linux ให้วางลิงก์แทน')}</p> },
           { title: L('Write to somebody', 'ทักใครสักคน'), body: <p>{L('Everybody is in the list already. Tap one and write.', 'ทุกตัวอยู่ในรายชื่อแล้ว แตะสักตัวแล้วพิมพ์ได้เลย')}</p> },
         ]} />
@@ -117,14 +129,25 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
 
       <Section id="download" title={say(w.download)} lead={say(w.downloadLead)} tone="raised">
         <dl className="divide-y divide-base-content/10 rounded-box border border-base-content/10 bg-base-100">
-          {[
-            ['Android', L('Version 7 and later. Open the file on the phone and allow it to be installed.', 'Android 7 ขึ้นไป เปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง')],
-            ['Mac', L('Apple silicon, macOS 12 and later. Apple has not checked it: allow it under System Settings > Privacy & Security.', 'ชิป Apple, macOS 12 ขึ้นไป Apple ยังไม่ได้ตรวจ ต้องกดอนุญาตที่ System Settings > Privacy & Security')],
-            ['Windows', L('64 bit. Unpack the whole folder first. If SmartScreen asks: More info, then Run anyway.', '64 บิต แตกไฟล์ออกมาทั้งโฟลเดอร์ก่อน ถ้า SmartScreen เตือน กด More info แล้ว Run anyway')],
-            ['Linux', L('64 bit, with GTK 3, libsecret and a keyring.', '64 บิต ต้องมี GTK 3, libsecret และโปรแกรมเก็บรหัส')],
-            ['iPhone, iPad', L('Build it from the source for now.', 'ตอนนี้ต้อง build จากซอร์สโค้ดเอง')],
-          ].map(([t, d]) => <div key={t} className="grid gap-x-8 gap-y-1 px-6 py-5 sm:grid-cols-[9rem_1fr]"><dt className="display-font text-xl">{t}</dt><dd className="max-w-[64ch] text-quiet">{d}</dd></div>)}
+          {([
+            ['Android', 'android.apk', L('Version 7 and later. Open the file on the phone and allow it to be installed.', 'Android 7 ขึ้นไป เปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง')],
+            ['Mac', 'macos-arm64.zip', L('Apple silicon, macOS 12 and later. Apple has not checked it: allow it under System Settings > Privacy & Security.', 'ชิป Apple, macOS 12 ขึ้นไป Apple ยังไม่ได้ตรวจ ต้องกดอนุญาตที่ System Settings > Privacy & Security')],
+            ['Windows', 'windows-x64.zip', L('64 bit. Unpack the whole folder first. If SmartScreen asks: More info, then Run anyway.', '64 บิต แตกไฟล์ออกมาทั้งโฟลเดอร์ก่อน ถ้า SmartScreen เตือน กด More info แล้ว Run anyway')],
+            ['Linux', 'linux-x64.tar.gz', L('64 bit, with GTK 3, libsecret and a keyring.', '64 บิต ต้องมี GTK 3, libsecret และโปรแกรมเก็บรหัส')],
+            ['iPhone, iPad', '', L('Build it from the source for now.', 'ตอนนี้ต้อง build จากซอร์สโค้ดเอง')],
+          ] as const).map(([name, end, about]) => (
+            <div key={name} className="grid items-center gap-x-8 gap-y-3 px-6 py-5 md:grid-cols-[9rem_1fr_auto]">
+              <dt className="display-font text-xl">{name}</dt>
+              <dd className="max-w-[58ch] text-quiet">{about}</dd>
+              <dd className="flex flex-wrap gap-2">{end === '' ? null : (['One', 'Desk'] as const).map(app => {
+                const to = fileOf(release, app, end)
+                // (no release at hand: the list of all files, and only once)
+                return to ? <a key={app} className={`btn ${app === 'One' ? 'btn-primary' : 'btn-outline'}`} href={to} aria-label={`${L('Get', 'โหลด')} Oracle ${app}, ${name}`}>{L('Get', 'โหลด')} Oracle {app}</a> : app === 'One' ? <a key={app} className="btn btn-primary" href={releases}>{L('Get', 'โหลด')} Oracle One</a> : null
+              })}</dd>
+            </div>
+          ))}
         </dl>
+        {fileOf(release, 'Desk', 'android.apk') && <p className="mt-4 max-w-[62ch]">{L('Oracle One has the chats. Oracle Desk shows everybody on one page: who works and who waits for you. Both can be on one device.', 'Oracle One ไว้แชต ส่วน Oracle Desk เห็นทุกตัวในหน้าเดียวว่าใครทำอยู่ ใครรอคุณ ลงคู่กันในเครื่องเดียวได้')}</p>}
         <p className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-primary btn-lg" href={releases}>{L('All files on GitHub', 'ไฟล์ทั้งหมดบน GitHub')}</a>
           <a className="btn btn-ghost btn-lg" href={say(setup)}>{L('Let an AI set it up', 'ให้ AI ติดตั้งให้')}</a>

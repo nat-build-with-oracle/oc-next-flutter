@@ -4,12 +4,13 @@ import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as kit from '@oracle-one/kit'
 import { html } from '../build'
+import { fileOf } from '../files'
 import { menu, sealLines, words } from '../content'
 
 const pages = { en: html('en'), th: html('th') }
 
 test('the kit gives what a page needs', () => {
-  expect(Object.keys(kit).sort()).toEqual(['Code', 'Drop', 'Face', 'Friends', 'Pointed', 'Section', 'ShareCard', 'Shot', 'SiteShell', 'Steps', 'Travel', 'both', 'colorOf'])
+  expect(Object.keys(kit).sort()).toEqual(['Code', 'Drop', 'Face', 'Friends', 'Pick', 'Pointed', 'Section', 'ShareCard', 'Shot', 'SiteShell', 'Steps', 'Travel', 'both', 'colorOf'])
 })
 
 test('no script, and nothing that is fetched from elsewhere', () => {
@@ -70,4 +71,26 @@ test('each page has a card of its own for whoever shares it, in the size the sit
 test('the code on the page is the code of the app, line by line', async () => {
   const real = (await Bun.file(join(import.meta.dir, '../../../lib/door/seal.dart')).text()).split('\n')
   for (const l of sealLines) expect(real[l.n - 1]!.trim()).toBe(l.text.trim())
+})
+
+test('each system has its own file, and nothing leads to one that is not there', () => {
+  const tag = 'v1', all = ['android.apk', 'macos-arm64.zip', 'windows-x64.zip', 'linux-x64.tar.gz'], one = all.map(e => `OracleOneFlutter-${tag}-${e}`)
+  for (const lang of ['en', 'th'] as const) {
+    const p = html(lang, '', 'site.css', { tag, files: one })
+    for (const f of one) expect(p).toContain(`/releases/download/${tag}/${f}"`)
+    expect(p).not.toContain('OracleDeskFlutter')
+    const both = html(lang, '', 'site.css', { tag, files: [...one, `OracleDeskFlutter-${tag}-windows-x64.zip`] })
+    expect(both.match(/OracleDeskFlutter-/g)).toHaveLength(1)
+    // without a release: the list, and no broken link
+    expect(html(lang)).not.toContain('/releases/download/')
+  }
+  expect(fileOf({ tag, files: [] }, 'One', 'android.apk')).toBeNull()
+})
+
+test('what one needs is said before the first download', () => {
+  for (const p of Object.values(pages)) {
+    const need = p.indexOf('macOS 26')
+    expect(need).toBeGreaterThan(0)
+    expect(need).toBeLessThan(p.indexOf('id="travel"'))
+  }
 })

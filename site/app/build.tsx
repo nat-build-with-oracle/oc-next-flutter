@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Friends, ShareCard, type Lang } from '@oracle-one/kit'
 import { words } from './content'
+import { newest, type Release } from './files'
 import { Page } from './page'
 
 const site = join(import.meta.dir, '..'), out = join(site, 'dist')
@@ -13,7 +14,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 
 /** A whole page as HTML. No script is in it: React is at work here, and not at the reader's.
  *  [css]: its name changes with what is in it. Else a browser that was here before puts the old looks on the new page. */
-export function html(lang: Lang, version = '', css = 'site.css'): string {
+export function html(lang: Lang, version = '', css = 'site.css', release: Release | null = null): string {
   const root = lang === 'th' ? '../' : './', own = lang === 'th' ? 'th/' : '', title = esc(words.title[lang]), about = esc(words.about[lang])
   return `<!doctype html>
 <html lang="${lang}">
@@ -32,7 +33,7 @@ export function html(lang: Lang, version = '', css = 'site.css'): string {
 <link rel="icon" href="${root}img/icon.webp">
 <link rel="stylesheet" href="${root}${css}">
 </head>
-<body>${renderToStaticMarkup(<Page lang={lang} root={root} version={version} />)}</body>
+<body>${renderToStaticMarkup(<Page lang={lang} root={root} version={version} release={release} />)}</body>
 </html>
 `
 }
@@ -52,12 +53,15 @@ if (import.meta.main) {
   cpSync(join(site, 'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2'), join(out, 'fonts/plex-mono.woff2'))
   const css = Bun.spawnSync(['bunx', '@tailwindcss/cli', '-i', join(import.meta.dir, 'site.css'), '-o', join(out, 'site.css'), '--minify'], { cwd: site, stderr: 'pipe' })
   if (css.exitCode !== 0) throw new Error(css.stderr.toString())
+  // (at home without the net the buttons lead to the list of all files; the page that is published does not go out like that)
+  const release = await newest().catch(e => { if (process.env.CI) throw e; console.warn(String(e)); return null })
+  if (!release && process.env.CI) throw new Error('no release with files')
   const version = process.env.GITHUB_SHA?.slice(0, 7) ?? ''
   const looks = await Bun.file(join(out, 'site.css')).text(), named = `site.${Bun.hash(looks).toString(36)}.css`
   await Bun.write(join(out, named), looks)
-  await Bun.write(join(out, 'index.html'), html('en', version, named))
-  await Bun.write(join(out, 'th/index.html'), html('th', version, named))
+  await Bun.write(join(out, 'index.html'), html('en', version, named, release))
+  await Bun.write(join(out, 'th/index.html'), html('th', version, named, release))
   if (process.argv.includes('--cards')) for (const l of ['en', 'th'] as const) await Bun.write(join(out, `card-${l}.html`), card(l))
   await Bun.write(join(out, '.nojekyll'), '')
-  console.log(`dist: ${(await Bun.file(join(out, 'site.css')).text()).length} letters of CSS, no script`)
+  console.log(`dist: ${(await Bun.file(join(out, 'site.css')).text()).length} letters of CSS, no script, files of ${release?.tag ?? 'no release'}`)
 }
