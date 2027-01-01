@@ -41,6 +41,10 @@ test('the Thai page is Thai: no sentence of the English one is left in it', () =
   expect(pages.th).toContain('<html lang="th">')
 })
 
+test('the looks have a name of their own each time they change', () => {
+  for (const l of ['en', 'th'] as const) expect(html(l, '', 'site.abc.css')).toContain(`href="${l === 'th' ? '../' : './'}site.abc.css"`)
+})
+
 test('one head on a page, and an oracle has the colour it has in the app', () => {
   for (const p of Object.values(pages)) expect(p.match(/<h1/g)).toHaveLength(1)
   // (from test/state/listing_test.dart and the pictures: Homekeeper is violet, Petkeeper teal)

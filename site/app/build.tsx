@@ -11,8 +11,9 @@ const home = process.env.SITE_URL ?? 'https://nat-build-with-oracle.github.io/oc
 
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
-/** A whole page as HTML. No script is in it: React is at work here, and not at the reader's. */
-export function html(lang: Lang, version = ''): string {
+/** A whole page as HTML. No script is in it: React is at work here, and not at the reader's.
+ *  [css]: its name changes with what is in it. Else a browser that was here before puts the old looks on the new page. */
+export function html(lang: Lang, version = '', css = 'site.css'): string {
   const root = lang === 'th' ? '../' : './', own = lang === 'th' ? 'th/' : '', title = esc(words.title[lang]), about = esc(words.about[lang])
   return `<!doctype html>
 <html lang="${lang}">
@@ -29,7 +30,7 @@ export function html(lang: Lang, version = ''): string {
 <meta property="og:image" content="${home}img/card-${lang}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(words.cardAlt[lang])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${home}img/card-${lang}.jpg">
 <link rel="icon" href="${root}img/icon.webp">
-<link rel="stylesheet" href="${root}site.css">
+<link rel="stylesheet" href="${root}${css}">
 </head>
 <body>${renderToStaticMarkup(<Page lang={lang} root={root} version={version} />)}</body>
 </html>
@@ -52,8 +53,10 @@ if (import.meta.main) {
   const css = Bun.spawnSync(['bunx', '@tailwindcss/cli', '-i', join(import.meta.dir, 'site.css'), '-o', join(out, 'site.css'), '--minify'], { cwd: site, stderr: 'pipe' })
   if (css.exitCode !== 0) throw new Error(css.stderr.toString())
   const version = process.env.GITHUB_SHA?.slice(0, 7) ?? ''
-  await Bun.write(join(out, 'index.html'), html('en', version))
-  await Bun.write(join(out, 'th/index.html'), html('th', version))
+  const looks = await Bun.file(join(out, 'site.css')).text(), named = `site.${Bun.hash(looks).toString(36)}.css`
+  await Bun.write(join(out, named), looks)
+  await Bun.write(join(out, 'index.html'), html('en', version, named))
+  await Bun.write(join(out, 'th/index.html'), html('th', version, named))
   if (process.argv.includes('--cards')) for (const l of ['en', 'th'] as const) await Bun.write(join(out, `card-${l}.html`), card(l))
   await Bun.write(join(out, '.nojekyll'), '')
   console.log(`dist: ${(await Bun.file(join(out, 'site.css')).text()).length} letters of CSS, no script`)
