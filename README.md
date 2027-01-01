@@ -1,16 +1,17 @@
-# Oracle One in Flutter
+# Oracle One Flutter
 
 A Flutter client of [oc-next](https://github.com/nat-build-with-oracle/oc-next) for iOS, Android, macOS, Windows and Linux: all your
 oracles on all your computers, read live and written to, as in Oracle One on the iPad.
 
 **[The page](https://nat-build-with-oracle.github.io/oc-next-flutter/)** · [ภาษาไทย](https://nat-build-with-oracle.github.io/oc-next-flutter/th/)
 
-![Oracle One on a Mac](docs/pictures/new-mac.jpg)
+![Oracle One Flutter on a Mac](docs/pictures/new-mac.jpg)
 
 The list, also as a tree, the chats with their questions and steps, details, new sessions and worktrees, rooms, missions, canvases, and files
 of every kind. It is new: it was walked through on simulators and test machines with made-up oracles, and is in no store yet.
 
-It has no ssh and no server of its own. It asks the **Oracle One of a Mac, through its door**, over https on your own tailnet.
+It is not [Oracle One](https://github.com/nat-build-with-oracle/oc-next) itself: that is the native app of the Mac, and this one is a client that
+needs it there. It has no ssh and no server of its own. It asks the **Oracle One of a Mac, through its door**, over https on your own tailnet.
 
 ## Connect to your Mac
 

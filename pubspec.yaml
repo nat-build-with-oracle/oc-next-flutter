@@ -1,7 +1,7 @@
 name: oc_next
 description: "A Flutter client of oc-next: all oracles on all computers, through the door of Oracle One."
 publish_to: 'none'
-version: 27.1.1+27010118
+version: 27.1.1+27010119
 
 environment:
   sdk: ^3.11.5

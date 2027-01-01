@@ -45,28 +45,27 @@ jobs:
           # signed with our own key, and not with the one for trying
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk" | tee certs
           grep -q 'CN=Oracle One' certs
-          mv "$apk" "out/OracleOne-$GITHUB_REF_NAME-android.apk"
+          mv "$apk" "out/OracleOneFlutter-$GITHUB_REF_NAME-android.apk"
       - name: Linux
         if: matrix.system == 'linux'
         run: |
           flutter build linux --release
-          mv build/linux/x64/release/bundle OracleOne && tar czf "out/OracleOne-$GITHUB_REF_NAME-linux-x64.tar.gz" OracleOne
+          mv build/linux/x64/release/bundle OracleOneFlutter && tar czf "out/OracleOneFlutter-$GITHUB_REF_NAME-linux-x64.tar.gz" OracleOneFlutter
       - name: Windows
         if: matrix.system == 'windows'
         run: |
           flutter build windows --release
-          mv build/windows/x64/runner/Release OracleOne
-          ls OracleOne/vcruntime140.dll OracleOne/msvcp140.dll
-          7z a -tzip "out/OracleOne-$GITHUB_REF_NAME-windows-x64.zip" OracleOne > /dev/null
+          mv build/windows/x64/runner/Release OracleOneFlutter
+          ls OracleOneFlutter/vcruntime140.dll OracleOneFlutter/msvcp140.dll
+          7z a -tzip "out/OracleOneFlutter-$GITHUB_REF_NAME-windows-x64.zip" OracleOneFlutter > /dev/null
       - name: macOS
         if: matrix.system == 'macos'
         run: |
           sudo xcode-select -s /Applications/Xcode_27.3.app
           flutter build macos --release
-          # the Mac app of oc-next is called Oracle One, too: nobody shall lay this one over it
-          mv "build/macos/Build/Products/Release/Oracle One.app" "Oracle One Flutter.app"
+          mv "build/macos/Build/Products/Release/Oracle One Flutter.app" .
           codesign --verify --deep --strict "Oracle One Flutter.app"
-          ditto -c -k --keepParent "Oracle One Flutter.app" "out/OracleOne-$GITHUB_REF_NAME-macos-arm64.zip"
+          ditto -c -k --keepParent "Oracle One Flutter.app" "out/OracleOneFlutter-$GITHUB_REF_NAME-macos-arm64.zip"
       - uses: actions/upload-artifact@v7
         with: { name: 'out-${{ matrix.system }}', path: out, if-no-files-found: error, retention-days: 3 }
   publish:
@@ -80,4 +79,4 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cd out && sha256sum * > SHA256SUMS.txt && ls -l && cd ..
-          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease --title "Oracle One in Flutter $GITHUB_REF_NAME" --notes-file docs/release.md
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease --title "Oracle One Flutter $GITHUB_REF_NAME" --notes-file docs/release.md

@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.buildwithoracle" "\0"
-            VALUE "FileDescription", "Oracle One" "\0"
+            VALUE "FileDescription", "Oracle One Flutter" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "oc_next" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2027 com.buildwithoracle. All rights reserved." "\0"
             VALUE "OriginalFilename", "oc_next.exe" "\0"
-            VALUE "ProductName", "Oracle One" "\0"
+            VALUE "ProductName", "Oracle One Flutter" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

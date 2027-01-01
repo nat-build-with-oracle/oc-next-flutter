@@ -25,7 +25,7 @@ export function html(lang: Lang, version = ''): string {
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="${home}${own}">
 <link rel="alternate" hreflang="en" href="${home}"><link rel="alternate" hreflang="th" href="${home}th/">
-<meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${home}${own}"><meta property="og:site_name" content="Oracle One"><meta property="og:locale" content="${lang === 'th' ? 'th_TH' : 'en_US'}">
+<meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${home}${own}"><meta property="og:site_name" content="Oracle One Flutter"><meta property="og:locale" content="${lang === 'th' ? 'th_TH' : 'en_US'}">
 <meta property="og:image" content="${home}img/card-${lang}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(words.cardAlt[lang])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${home}img/card-${lang}.jpg">
 <link rel="icon" href="${root}img/icon.webp">
@@ -38,7 +38,7 @@ export function html(lang: Lang, version = ''): string {
 
 /** The card of a page, to be photographed: `bun run build --cards` puts it beside the pages, and it is not deployed. */
 const card = (lang: Lang) => `<!doctype html><html lang="${lang}" data-theme="one-dark"><meta charset="utf-8"><link rel="stylesheet" href="./site.css"><body>${renderToStaticMarkup(
-  <ShareCard icon="./img/icon.webp" name="Oracle One" lines={words.h1[lang].split('|')} note={words.cardNote[lang]} picture={<Shot src="./img/iphone-list.webp" alt="" width={600} height={1304} kind="phone" eager />} />,
+  <ShareCard icon="./img/icon.webp" name="Oracle One Flutter" lines={words.h1[lang].split('|')} note={words.cardNote[lang]} picture={<Shot src="./img/iphone-list.webp" alt="" width={600} height={1304} kind="phone" eager />} />,
 )}</body></html>`
 
 if (import.meta.main) {

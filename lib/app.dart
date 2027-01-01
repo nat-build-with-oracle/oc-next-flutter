@@ -205,7 +205,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final store = _store;
     return MaterialApp(
-      title: 'Oracle One',
+      title: 'Oracle One Flutter',
       debugShowCheckedModeBanner: false,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
