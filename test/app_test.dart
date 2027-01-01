@@ -13,6 +13,13 @@ class _Vault extends MemoryVault {
   _Vault([super.kept]);
   bool isLocked = false;
   Completer<void>? wait;
+  int asked = 0;
+  @override
+  Future<Pairing?> read() {
+    asked++;
+    return super.read();
+  }
+
   @override
   Future<void> clear() async {
     await wait?.future;
@@ -68,6 +75,19 @@ void main() {
     await pair(t, _mac('studio', 'new'));
     expect(draft(t), 'half a sentence');
     expect((await vault.read())!.key, 'new');
+  });
+
+  testWidgets('a safe that may ask for a password is not opened before the window stands, and the window says what it waits for', (t) async {
+    final stands = Completer<void>();
+    await t.pumpWidget(OneApp(vault: vault, keep: keep, looks: looks, stands: () => stands.future));
+    await settle(t);
+    addTearDown(() => t.pumpWidget(const SizedBox()));
+    expect(vault.asked, 0);
+    expect(find.textContaining('log in to this computer'), findsOneWidget);
+    stands.complete();
+    await settle(t);
+    expect(vault.asked, 1);
+    expect(find.byType(Home), findsOneWidget);
   });
 
   testWidgets('there is a way back without a new key', (t) async {

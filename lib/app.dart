@@ -16,7 +16,7 @@ import 'words.dart';
 
 /// The way in while there is no Mac, and everybody as soon as there is one.
 class OneApp extends StatefulWidget {
-  const OneApp({super.key, required this.vault, required this.keep, required this.looks, this.opens});
+  const OneApp({super.key, required this.vault, required this.keep, required this.looks, this.opens, this.stands});
   final PairingVault vault;
 
   /// what was said on the Mac, and the person's own language and colours
@@ -24,6 +24,10 @@ class OneApp extends StatefulWidget {
 
   /// a chat that stands open from the start
   final String? opens;
+
+  /// Done as soon as the window can be seen. Given where the safe of the system may ask for a password and stops the whole app until it
+  /// has it: on Linux. Without it there was no window at all, and nobody knew why.
+  final Future<void> Function()? stands;
   @override
   State<OneApp> createState() => _OneAppState();
 }
@@ -98,6 +102,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
     } catch (_) {
       // (as the system has it, then)
     }
+    await widget.stands?.call();
     Pairing? p;
     if (await widget.looks.read(_left) != null) {
       // this Mac was left, and its key would not go: nobody connects with it again
@@ -212,7 +217,22 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
       themeMode: _theme,
       builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 2, child: child!),
       home: !_isReady
-          ? const Scaffold()
+          ? Scaffold(
+              body: widget.stands == null
+                  ? null
+                  : Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          L(
+                            'กำลังเปิดที่เก็บรหัสของเครื่อง ถ้ามีกล่องถามรหัสขึ้นมา ให้ใส่รหัสเข้าเครื่องนี้',
+                            'Opening the keyring. If a window asks for a password, it is the one you log in to this computer with.',
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+            )
           : store == null
           ? _isForgetting
                 ? Scaffold(body: Center(child: Text(L('กำลังลบรหัสออกจากเครื่องนี้…', 'Removing the key from this device…'))))

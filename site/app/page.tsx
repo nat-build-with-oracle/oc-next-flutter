@@ -1,5 +1,5 @@
 import { Code, Drop, Face, Friends, Pointed, Section, Shot, SiteShell, Steps, Travel, type Both, type Lang, type ShotProps } from '@oracle-one/kit'
-import { macApp, menu, releases, repo, sealLines, words as w } from './content'
+import { macApp, menu, releases, repo, sealLines, setup, words as w } from './content'
 
 const sizes = { 'mac-question': [1400, 1383], mac: [1600, 1105], iphone: [600, 1304], ipad: [1100, 1595], android: [600, 1333], windows: [1028, 721], linux: [1100, 760], ask: [600, 790], tree: [600, 1000], mission: [600, 1000], new: [600, 1000] } as const
 
@@ -127,6 +127,7 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
         </dl>
         <p className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-primary btn-lg" href={releases}>{L('All files on GitHub', 'ไฟล์ทั้งหมดบน GitHub')}</a>
+          <a className="btn btn-ghost btn-lg" href={setup}>{L('Let an AI set it up (in Thai)', 'ให้ AI ติดตั้งให้')}</a>
           <a className="btn btn-ghost btn-lg" href={`${repo}#build`}>{say(w.build)}</a>
         </p>
       </Section>

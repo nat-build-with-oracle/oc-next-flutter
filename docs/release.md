@@ -1,6 +1,6 @@
 **Oracle One Flutter** is a client: it needs the Mac app [Oracle One](https://github.com/nat-build-with-oracle/oc-next), and does not take its place.
 
-The first files to try. It is new: it was walked through on simulators and test machines with made-up oracles, and hardly with a real Mac yet.
+The first files to try. It is new: it was walked through on simulators and test machines with made-up oracles. With a real Mac it was used for the first time on 1 January 2027: from Linux (list, chat, a message) and from an Android phone (list and chat).
 
 | for | file | first start |
 |---|---|---|
@@ -11,7 +11,11 @@ The first files to try. It is new: it was walked through on simulators and test 
 
 iPhone and iPad: build it from the source, Apple allows no other way without a store.
 
+**Let an AI set it up with you:** [docs/setup.th.md](https://github.com/nat-build-with-oracle/oc-next-flutter/blob/main/docs/setup.th.md) has a page of words to paste (in Thai).
+
 You need a Mac with Oracle One and Tailscale on both devices. What you write there goes to your real oracles.
+
+New: on Linux the window comes up first, also when the keyring is locked and asks for its password. Before, there was no window until somebody had answered.
 
 The app was called just Oracle One in v27.1.1-alpha.1852. Whoever had that one on Windows has to connect to the Mac again.
 
