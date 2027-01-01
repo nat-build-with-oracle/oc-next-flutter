@@ -7,9 +7,10 @@ export const macApp = 'https://github.com/nat-build-with-oracle/oc-next'
 export const menu: Menu = {
   home: { to: './', words: both('Oracle One Flutter', 'Oracle One Flutter') },
   items: [
-    { to: '#devices', words: both('Devices', 'ใช้บนเครื่องไหน') },
+    { to: '#travel', words: both('How it works', 'ทำงานยังไง') },
     { to: '#inside', words: both('What it does', 'ทำอะไรได้') },
     { to: '#key', words: both('Your key', 'กุญแจของคุณ') },
+    { to: '#devices', words: both('Devices', 'ใช้บนเครื่องไหน') },
     { to: '#connect', words: both('Connect', 'เริ่มใช้') },
     { to: '#download', words: both('Download', 'ดาวน์โหลด') },
   ],
@@ -23,9 +24,9 @@ export const words = {
     'อ่านและคุยกับ Claude Code และ Codex ของคุณได้จาก iPhone, iPad, Android, Mac, Windows และ Linux ใช้ฟรีและเป็นโอเพนซอร์ส',
   ),
   /** a line may break only at | : Thai has no spaces to break at */
-  h1: both('Every oracle,|on every computer,|in one place', 'oracle ทุกตัว|ทุกเครื่อง|ในที่เดียว'),
+  h1: both('Every oracle,|every computer,|one place', 'oracle ทุกตัว|ทุกเครื่อง|ในที่เดียว'),
   cardNote: both('iPhone · iPad · Android · Mac · Windows · Linux', 'iPhone · iPad · Android · Mac · Windows · Linux'),
-  cardAlt: both('Oracle One Flutter: every oracle, on every computer, in one place, beside its list on a phone', 'Oracle One Flutter: oracle ทุกตัว ทุกเครื่อง ในที่เดียว ข้างรายชื่อบนมือถือ'),
+  cardAlt: both('Oracle One Flutter: every oracle, on every computer, in one place, with a cat and a robot cat who talk', 'Oracle One Flutter: oracle ทุกตัว ทุกเครื่อง ในที่เดียว กับแมวและหุ่นยนต์แมวที่กำลังคุยกัน'),
   lead: both(
     'Your Claude Code and Codex sessions keep working on your computers. Oracle One Flutter lets you read along, answer and write to them from the device in your hand.',
     'Claude Code และ Codex ทำงานอยู่บนคอมของคุณ Oracle One Flutter ให้คุณตามอ่าน ตอบ และสั่งงานได้จากเครื่องที่อยู่ในมือ',
@@ -34,21 +35,25 @@ export const words = {
   heroAlt: both('Oracle One Flutter on a Mac: the list of oracles beside an open chat with River', 'Oracle One Flutter บน Mac: รายชื่อ oracle อยู่ข้างแชตที่เปิดกับ River'),
   heroPhoneAlt: both('The same list on an iPhone', 'รายชื่อเดียวกันบน iPhone'),
 
-  glance: both('You see at once who needs you', 'เห็นทันทีว่าใครรอคุณอยู่'),
-  glanceLead: both(
-    'A turning ring means it works. An orange dot means it waits for your answer, and it stands on top. Free needs no mark.',
-    'วงแหวนหมุนคือกำลังทำงาน จุดส้มคือรอคำตอบจากคุณ และจะขึ้นมาอยู่บนสุด ส่วนคนที่ว่างไม่ต้องมีเครื่องหมายอะไร',
+  travel: both('One message, and where it goes', 'หนึ่งข้อความ เดินทางไปไหน'),
+  travelLead: both(
+    'The app is a window. Your oracles stay on their own computers and go on working when you close it.',
+    'แอปเป็นแค่หน้าต่าง oracle อยู่บนคอมของมันเอง ปิดแอปไปงานก็ไม่หยุด',
   ),
-
-  devices: both('The same app on all of them', 'แอปเดียวกันบนทุกเครื่อง'),
-  devicesLead: both('One code base in Flutter. These are real pictures of it, taken with made-up oracles.', 'โค้ดชุดเดียว เขียนด้วย Flutter รูปทั้งหมดถ่ายจากแอปจริง ใช้ oracle สมมติ'),
-
+  lost: both('It never gives an order twice', 'เน็ตหลุด ก็ไม่สั่งซ้ำ'),
+  lostLead: both(
+    'You write "push it", and the line breaks. Did it arrive? On your phone both cases look the same.',
+    'พิมพ์ว่า "push ได้เลย" แล้วเน็ตหลุดพอดี ข้อความถึงหรือยัง? มองจากมือถือ สองแบบนี้เหมือนกันทุกอย่าง',
+  ),
   inside: both('More than reading along', 'ทำได้มากกว่าตามอ่าน'),
-  key: both('Your key is never sent', 'กุญแจของคุณไม่ถูกส่งออกไปไหน'),
+  insideLead: both('Each line ends at the real place in the app.', 'ปลายเส้นคือจุดจริงในแอป'),
+  key: both('Your key is not in any message', 'กุญแจไม่อยู่ในข้อความไหนเลย'),
   keyLead: both(
-    'The app does not log in to your computers. It asks the Oracle One on your Mac, over your own Tailscale network.',
-    'แอปไม่ได้ล็อกอินเข้าคอมของคุณ มันถาม Oracle One บน Mac ผ่านเครือข่าย Tailscale ของคุณเอง',
+    'It crosses over once, when you connect. After that the app sends only seals made with it. The whole trick is one short file, and you can read it here.',
+    'กุญแจข้ามเครื่องครั้งเดียวตอนจับคู่ หลังจากนั้นแอปส่งแค่ตราที่คำนวณจากกุญแจ ทั้งเรื่องอยู่ในไฟล์สั้น ๆ ไฟล์เดียว อ่านตรงนี้ได้เลย',
   ),
+  devices: both('One code, six screens', 'โค้ดชุดเดียว หกจอ'),
+  devicesLead: both('Written once in Flutter. Real pictures of the app, taken with made-up oracles.', 'เขียนครั้งเดียวด้วย Flutter รูปทั้งหมดถ่ายจากแอปจริง ใช้ oracle สมมติ'),
   connect: both('Three steps, once', 'สามขั้น ทำครั้งเดียว'),
   connectLead: both('This app is a client: you need a Mac with the original Oracle One, and Tailscale on both devices.', 'แอปนี้เป็นตัวลูก ต้องมี Mac ที่ลง Oracle One ตัวหลัก และเปิด Tailscale ทั้งสองเครื่อง'),
   download: both('Try the first files', 'ลองรุ่นแรกได้เลย'),
@@ -59,3 +64,13 @@ export const words = {
   build: both('How to build it', 'วิธี build'),
   foot: both('Oracle One Flutter, by Nat and his oracles. MIT licence.', 'Oracle One Flutter โดย Nat และเหล่า oracle สัญญาอนุญาต MIT'),
 }
+
+/** lib/door/seal.dart, as it is: a test holds them against the file. */
+export const sealLines = [
+  { n: 9, text: 'abstract final class DoorSeal {' },
+  { n: 10, text: "  static String proof(String key, {required String word, required String nonce}) => _mac(key, ['door', word, nonce]);" },
+  { n: 13, text: '  static String seal(String key, {required String word, required String method, required String path, required String body}) =>' },
+  { n: 14, text: "      _mac(key, ['ask', word, method, path, body]);" },
+  { n: 21, text: "  static String _mac(String key, List<String> said) => Hmac(sha256, utf8.encode(key)).convert(utf8.encode(said.join('\\n'))).toString();" },
+  { n: 22, text: '}' },
+]

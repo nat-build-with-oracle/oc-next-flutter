@@ -1,14 +1,11 @@
 import type { ReactNode } from 'react'
 
-/** Things that are done one after the other. */
+/** Things that are done one after the other, on one line. */
 export function Steps({ items }: { items: { title: string; body: ReactNode }[] }) {
   return (
-    <ol className="divide-y divide-base-content/10 rounded-box border border-base-content/10 bg-base-100">
+    <ol className="steps-line">
       {items.map((it, i) => (
-        <li key={i} className="flex gap-5 p-6 md:gap-8 md:p-8">
-          <span aria-hidden className="text-2xl font-semibold text-info tabular-nums">{i + 1}</span>
-          <div><h3 className="text-xl font-semibold">{it.title}</h3><div className="mt-1 max-w-[60ch] text-quiet">{it.body}</div></div>
-        </li>
+        <li key={i}><span aria-hidden>{i + 1}</span><div><h3 className="text-2xl">{it.title}</h3><div className="mt-2 max-w-[34ch] text-quiet">{it.body}</div></div></li>
       ))}
     </ol>
   )

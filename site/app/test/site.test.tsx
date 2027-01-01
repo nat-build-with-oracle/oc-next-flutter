@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as kit from '@oracle-one/kit'
 import { html } from '../build'
-import { menu, words } from '../content'
+import { menu, sealLines, words } from '../content'
 
 const pages = { en: html('en'), th: html('th') }
 
 test('the kit gives what a page needs', () => {
-  expect(Object.keys(kit).sort()).toEqual(['ChatRow', 'Face', 'Feature', 'Pick', 'Section', 'ShareCard', 'Shot', 'SiteShell', 'Steps', 'both', 'colorOf'])
+  expect(Object.keys(kit).sort()).toEqual(['Code', 'Drop', 'Face', 'Friends', 'Pointed', 'Section', 'ShareCard', 'Shot', 'SiteShell', 'Steps', 'Travel', 'both', 'colorOf'])
 })
 
 test('no script, and nothing that is fetched from elsewhere', () => {
@@ -61,4 +61,9 @@ test('each page has a card of its own for whoever shares it, in the size the sit
     expect([d.getUint16(i + 7), d.getUint16(i + 5)]).toEqual([1200, 630])
     expect(d.byteLength).toBeLessThan(300_000)
   }
+})
+
+test('the code on the page is the code of the app, line by line', async () => {
+  const real = (await Bun.file(join(import.meta.dir, '../../../lib/door/seal.dart')).text()).split('\n')
+  for (const l of sealLines) expect(real[l.n - 1]!.trim()).toBe(l.text.trim())
 })

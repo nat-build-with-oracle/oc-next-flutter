@@ -6,6 +6,8 @@
       "name": "oracle-one-site",
       "devDependencies": {
         "@fontsource-variable/anuphan": "^6.0.2",
+        "@fontsource/ibm-plex-mono": "^6.0.2",
+        "@fontsource/mitr": "^6.0.3",
         "@tailwindcss/cli": "^4.3.5",
         "@types/bun": "^1.5.0",
         "@types/react": "^19.3.4",
@@ -34,6 +36,10 @@
   },
   "packages": {
     "@fontsource-variable/anuphan": ["@fontsource-variable/anuphan@6.0.2", "", {}, "sha512-aIqeXzyg9dudVIz1p7HMbCHmDeBfGUEJv4oQcad6iXGN06xS6AAoQd9eroM+evyY1MdrSWHekEsjhJQ1z1ztKQ=="],
+
+    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@6.0.2", "", {}, "sha512-V/9XUpu/iwziyfqqoXkUIaj5ZtlEqXOazKImPg9WSL2vlx4GK1zUhSgnquJuv8S4f+FGAl9YdQCBsa16OR0sig=="],
+
+    "@fontsource/mitr": ["@fontsource/mitr@6.0.3", "", {}, "sha512-9IVXrg7pNgJVrDF7C6+QLeNnWl9jCOBgGHKUXGJ1yi0C4pSdrd5VfceNYTCzC2BxaX1DcCXJRVFSpVeHlaBfUw=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

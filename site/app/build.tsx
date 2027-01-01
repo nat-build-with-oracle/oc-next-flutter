@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ShareCard, Shot, type Lang } from '@oracle-one/kit'
+import { Friends, ShareCard, type Lang } from '@oracle-one/kit'
 import { words } from './content'
 import { Page } from './page'
 
@@ -22,7 +22,7 @@ export function html(lang: Lang, version = ''): string {
 <title>${title}</title>
 <meta name="description" content="${about}">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#6df45a">
 <link rel="canonical" href="${home}${own}">
 <link rel="alternate" hreflang="en" href="${home}"><link rel="alternate" hreflang="th" href="${home}th/">
 <meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${home}${own}"><meta property="og:site_name" content="Oracle One Flutter"><meta property="og:locale" content="${lang === 'th' ? 'th_TH' : 'en_US'}">
@@ -37,8 +37,8 @@ export function html(lang: Lang, version = ''): string {
 }
 
 /** The card of a page, to be photographed: `bun run build --cards` puts it beside the pages, and it is not deployed. */
-const card = (lang: Lang) => `<!doctype html><html lang="${lang}" data-theme="one-dark"><meta charset="utf-8"><link rel="stylesheet" href="./site.css"><body>${renderToStaticMarkup(
-  <ShareCard icon="./img/icon.webp" name="Oracle One Flutter" lines={words.h1[lang].split('|')} note={words.cardNote[lang]} picture={<Shot src="./img/iphone-list.webp" alt="" width={600} height={1304} kind="phone" eager />} />,
+const card = (lang: Lang) => `<!doctype html><html lang="${lang}" data-theme="one-light"><meta charset="utf-8"><link rel="stylesheet" href="./site.css"><body>${renderToStaticMarkup(
+  <ShareCard icon="./img/icon.webp" name="Oracle One Flutter" lines={words.h1[lang].split('|')} note={words.cardNote[lang]} picture={<Friends src="./img/cats.webp" alt="" width={967} height={668} />} />,
 )}</body></html>`
 
 if (import.meta.main) {
@@ -47,6 +47,8 @@ if (import.meta.main) {
   cpSync(join(import.meta.dir, 'public'), out, { recursive: true })
   mkdirSync(join(out, 'fonts'))
   for (const f of ['latin', 'thai']) cpSync(join(site, `node_modules/@fontsource-variable/anuphan/files/anuphan-${f}-wght-normal.woff2`), join(out, `fonts/anuphan-${f}.woff2`))
+  for (const s of ['latin', 'thai']) for (const w of [500, 600]) cpSync(join(site, `node_modules/@fontsource/mitr/files/mitr-${s}-${w}-normal.woff2`), join(out, `fonts/mitr-${s}-${w}.woff2`))
+  cpSync(join(site, 'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2'), join(out, 'fonts/plex-mono.woff2'))
   const css = Bun.spawnSync(['bunx', '@tailwindcss/cli', '-i', join(import.meta.dir, 'site.css'), '-o', join(out, 'site.css'), '--minify'], { cwd: site, stderr: 'pipe' })
   if (css.exitCode !== 0) throw new Error(css.stderr.toString())
   const version = process.env.GITHUB_SHA?.slice(0, 7) ?? ''
