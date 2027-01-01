@@ -301,7 +301,7 @@ class _HomeState extends State<Home> {
     final ways = Ways(onBack: back, onDetails: _details, hasDetails: _isRoomy && _look.details, onPage: _goTo);
     return KeyedSubtree(
       key: _chat,
-      child: Material(color: T.of(context).page, child: _isGone ? _Gone(back) : widget.chat(context, id, ways)),
+      child: Material(color: T.of(context).page, child: _isGone ? ChatGone(back) : widget.chat(context, id, ways)),
     );
   }
 
@@ -416,8 +416,8 @@ class _HomeState extends State<Home> {
 }
 
 /// The open one is no longer there.
-class _Gone extends StatelessWidget {
-  const _Gone(this.onBack);
+class ChatGone extends StatelessWidget {
+  const ChatGone(this.onBack, {super.key});
   final VoidCallback? onBack;
   @override
   Widget build(BuildContext context) => SafeArea(

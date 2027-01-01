@@ -5,10 +5,14 @@ import '../words.dart';
 enum DeskBy { computers, teams, works }
 
 /// What a session does, as Oracle Desk counts it, in the order in which its ticks stand.
-enum Doing { waits, works, finished, free, asleep }
+enum Doing { waits, works, finished, login, free, asleep }
 
 Doing doingOf(ChatRow r) => switch (r.state) {
-  ChatState.needsYou || ChatState.failed => Doing.waits,
+  ChatState.needsYou => Doing.waits,
+  // (one that sleeps does nothing, however its last answer ended)
+  ChatState.failed when r.body.pane.isEmpty => Doing.asleep,
+  // nobody has to answer these one by one: their account has to log in again
+  ChatState.failed => r.failure == FailKind.login ? Doing.login : Doing.waits,
   // (a computer that does not answer: nobody knows whether it still works)
   ChatState.working => r.isSilent ? Doing.free : Doing.works,
   ChatState.awake => r.isUnread ? Doing.finished : Doing.free,
@@ -42,6 +46,15 @@ int _order(ChatRow a, ChatRow b) {
   final when = (b.at ?? 0).compareTo(a.at ?? 0);
   return when != 0 ? when : a.id.compareTo(b.id);
 }
+
+/// Who cannot go on before somebody logs in again, in one row. null: nobody
+DeskGroup? deskLogins(List<ChatRow> rows) {
+  final all = rows.where((r) => doingOf(r) == Doing.login).toList();
+  return all.isEmpty ? null : DeskGroup(id: 'logins', title: L('ต้องล็อกอินใหม่', 'Needs a new login'), about: _names(all.map((r) => r.body.host)), rows: all);
+}
+
+/// The one to read next: it has finished and nobody has read it. Not the one that stands [open]
+ChatRow? deskUnread(List<ChatRow> rows, String? open) => rows.where((r) => r.id != open && doingOf(r) == Doing.finished).firstOrNull;
 
 List<DeskGroup> deskGroups(List<ChatRow> rows, List<HostInfo> hosts, DeskBy by) {
   final found = <String, List<ChatRow>>{};

@@ -253,6 +253,7 @@ class Lister {
       talked: _talked(b, s),
       at: l?.at ?? (b.changed > 0 ? b.changed : null),
       isSilent: silent.contains(b.target),
+      failure: state == ChatState.failed ? failureOf(l!.last.text).kind : null,
     );
   }
 

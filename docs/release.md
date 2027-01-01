@@ -1,6 +1,6 @@
 **Oracle One Flutter** is a client: it needs the Mac app [Oracle One](https://github.com/nat-build-with-oracle/oc-next), and does not take its place.
 
-**Oracle Desk Flutter** is there, too (`OracleDeskFlutter-…`): everybody on one page, who works and who waits for you, by computer, team or work, and the chat beside it. It is the first part of it. It installs beside Oracle One Flutter, and is paired by itself, with the same code.
+**Oracle Desk Flutter** is there, too (`OracleDeskFlutter-…`): everybody on one page, who works and who waits for you, by computer, team or work, and the chat beside it. It wakes them, lets them sleep and opens new sessions, and has the rooms, missions and canvas, too. It installs beside Oracle One Flutter, and is paired by itself, with the same code.
 
 The first files to try. It is new: it was walked through on simulators and test machines with made-up oracles. With a real Mac it was used for the first time on 1 January 2027: from Linux (list, chat, a message) and from an Android phone (list and chat).
 
