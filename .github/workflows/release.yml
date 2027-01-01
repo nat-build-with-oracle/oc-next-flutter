@@ -8,12 +8,14 @@ permissions: { contents: read }
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: ubuntu-latest, system: android }
           - { os: ubuntu-latest, system: linux }
           - { os: windows-latest, system: windows }
-          - { os: macos-latest, system: macos }
+          # (the image with the Xcode of our own Macs: older ones refuse a package of mobile_scanner)
+          - { os: xcode-27, system: macos }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults: { run: { shell: bash } }
@@ -59,6 +61,7 @@ jobs:
       - name: macOS
         if: matrix.system == 'macos'
         run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
           flutter build macos --release
           # the Mac app of oc-next is called Oracle One, too: nobody shall lay this one over it
           mv "build/macos/Build/Products/Release/Oracle One.app" "Oracle One Flutter.app"
