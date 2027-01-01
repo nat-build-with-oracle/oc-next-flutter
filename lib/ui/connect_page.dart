@@ -190,7 +190,7 @@ class _ConnectPageState extends State<ConnectPage> {
                   Semantics(
                     header: true,
                     child: Text(
-                      'Oracle One',
+                      'Oracle One Flutter',
                       textAlign: TextAlign.center,
                       style: t.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),

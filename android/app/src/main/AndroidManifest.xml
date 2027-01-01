@@ -6,7 +6,7 @@
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <!-- Nothing leaves with a backup or a move to another phone: the key of the Mac belongs to this device. -->
     <application
-        android:label="Oracle One"
+        android:label="Oracle One Flutter"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
