@@ -2,6 +2,8 @@ import { both, type Menu } from '@oracle-one/kit'
 
 export const repo = 'https://github.com/nat-build-with-oracle/oc-next-flutter'
 export const releases = `${repo}/releases`
+/** a page of words for an AI, which then sets it up with the person */
+export const setup = `${repo}/blob/main/docs/setup.th.md`
 export const macApp = 'https://github.com/nat-build-with-oracle/oc-next'
 
 export const menu: Menu = {
@@ -58,8 +60,8 @@ export const words = {
   connectLead: both('This app is a client: you need a Mac with the original Oracle One, and Tailscale on both devices.', 'แอปนี้เป็นตัวลูก ต้องมี Mac ที่ลง Oracle One ตัวหลัก และเปิด Tailscale ทั้งสองเครื่อง'),
   download: both('Try the first files', 'ลองรุ่นแรกได้เลย'),
   downloadLead: both(
-    'It is new, and in no store yet. It was tested with made-up oracles on every system, and with a real Mac from Linux so far. What you write goes to your real oracles.',
-    'แอปยังใหม่ และยังไม่มีใน store ทดสอบกับ oracle สมมติครบทุกระบบ ส่วน Mac จริงลองต่อจาก Linux แล้ว ข้อความที่คุณส่งจะไปถึง oracle จริงของคุณ',
+    'It is new, and in no store yet. It was tested with made-up oracles on every system, and with a real Mac from Linux and Android so far. What you write goes to your real oracles.',
+    'แอปยังใหม่ และยังไม่มีใน store ทดสอบกับ oracle สมมติครบทุกระบบ ส่วน Mac จริงลองต่อจาก Linux และ Android แล้ว ข้อความที่คุณส่งจะไปถึง oracle จริงของคุณ',
   ),
   build: both('How to build it', 'วิธี build'),
   foot: both('Oracle One Flutter, by Nat and his oracles. MIT licence.', 'Oracle One Flutter โดย Nat และเหล่า oracle สัญญาอนุญาต MIT'),
