@@ -1,5 +1,5 @@
 import { ChatRow, Feature, Pick, Section, Shot, SiteShell, Steps, type Both, type Lang, type ShotProps } from '@oracle-one/kit'
-import { macApp, menu, repo, words as w } from './content'
+import { macApp, menu, releases, repo, words as w } from './content'
 
 const sizes = { mac: [1600, 1105], iphone: [600, 1304], ipad: [1100, 1595], android: [600, 1333], windows: [1028, 721], linux: [1100, 760], ask: [600, 790], tree: [600, 1000], mission: [600, 1000], new: [600, 1000] } as const
 
@@ -22,7 +22,7 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
           <h1 className="display">{say(w.h1).split('|').map(part => <span key={part}>{part} </span>)}</h1>
           <p className="mt-6 max-w-[52ch] text-lg text-quiet md:text-xl">{say(w.lead)}</p>
           <p className="mt-8 flex flex-wrap gap-3">
-            <a className="btn btn-primary btn-lg" href="#connect">{say(w.start)}</a>
+            <a className="btn btn-primary btn-lg" href="#download">{say(w.start)}</a>
             <a className="btn btn-ghost btn-lg" href={repo}>{say(menu.source.words)}</a>
           </p>
           <div className="relative mt-14 flex justify-center pb-10 md:mt-20 md:block md:pr-28">
@@ -85,10 +85,22 @@ export function Page({ lang, root, version }: { lang: Lang; root: string; versio
           { title: L('Scan it here', 'สแกนด้วยเครื่องนี้'), body: <p>{L('Press "Scan the code". On Windows and Linux, paste the link instead.', 'กด "สแกน QR จากคอม" ถ้าใช้ Windows หรือ Linux ให้วางลิงก์แทน')}</p> },
           { title: L('Write to somebody', 'ทักใครสักคน'), body: <p>{L('Everybody is in the list already. Tap one and write.', 'ทุกตัวอยู่ในรายชื่อแล้ว แตะสักตัวแล้วพิมพ์ได้เลย')}</p> },
         ]} />
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <p className="max-w-[60ch] text-quiet">{say(w.stores)}</p>
-          <a className="btn btn-neutral" href={`${repo}#build`}>{say(w.build)}</a>
-        </div>
+      </Section>
+
+      <Section id="download" title={say(w.download)} lead={say(w.downloadLead)} isRaised>
+        <dl className="divide-y divide-base-content/10 rounded-box border border-base-content/10 bg-base-100">
+          {[
+            ['Android', L('Version 7 and later. Open the file on the phone and allow it to be installed.', 'Android 7 ขึ้นไป เปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง')],
+            ['Mac', L('Apple silicon, macOS 12 and later. Apple has not checked it: allow it under System Settings > Privacy & Security.', 'ชิป Apple, macOS 12 ขึ้นไป Apple ยังไม่ได้ตรวจ ต้องกดอนุญาตที่ System Settings > Privacy & Security')],
+            ['Windows', L('64 bit. Unpack the whole folder first. If SmartScreen asks: More info, then Run anyway.', '64 บิต แตกไฟล์ออกมาทั้งโฟลเดอร์ก่อน ถ้า SmartScreen เตือน กด More info แล้ว Run anyway')],
+            ['Linux', L('64 bit, with GTK 3, libsecret and a keyring.', '64 บิต ต้องมี GTK 3, libsecret และโปรแกรมเก็บรหัส')],
+            ['iPhone, iPad', L('Build it from the source for now.', 'ตอนนี้ต้อง build จากซอร์สโค้ดเอง')],
+          ].map(([t, d]) => <div key={t} className="grid gap-x-8 gap-y-1 px-6 py-5 sm:grid-cols-[9rem_1fr]"><dt className="text-lg font-semibold">{t}</dt><dd className="max-w-[64ch] text-quiet">{d}</dd></div>)}
+        </dl>
+        <p className="mt-8 flex flex-wrap gap-3">
+          <a className="btn btn-primary btn-lg" href={releases}>{L('All files on GitHub', 'ไฟล์ทั้งหมดบน GitHub')}</a>
+          <a className="btn btn-ghost btn-lg" href={`${repo}#build`}>{say(w.build)}</a>
+        </p>
       </Section>
     </SiteShell>
   )
