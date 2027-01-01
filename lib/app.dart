@@ -215,7 +215,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final store = _store;
     return MaterialApp(
-      title: widget.isDesk ? 'Oracle Desk Flutter' : 'Oracle One Flutter',
+      title: appName,
       debugShowCheckedModeBanner: false,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),

@@ -1,12 +1,14 @@
 **Oracle One Flutter** is a client: it needs the Mac app [Oracle One](https://github.com/nat-build-with-oracle/oc-next), and does not take its place.
 
+**Oracle Desk Flutter** is there, too (`OracleDeskFlutter-…`): everybody on one page, who works and who waits for you, by computer, team or work, and the chat beside it. It is the first part of it. It installs beside Oracle One Flutter, and is paired by itself, with the same code.
+
 The first files to try. It is new: it was walked through on simulators and test machines with made-up oracles. With a real Mac it was used for the first time on 1 January 2027: from Linux (list, chat, a message) and from an Android phone (list and chat).
 
-| for | file | first start |
+| for | file (`OracleOneFlutter-…` or `OracleDeskFlutter-…`) | first start |
 |---|---|---|
 | Android 7 and later | `…-android.apk` | open it on the phone, and allow your browser or file app to install it |
 | Mac with Apple silicon, macOS 12 and later | `…-macos-arm64.zip` | it is not notarised: open it once, then System Settings > Privacy & Security > Open Anyway |
-| Windows, 64 bit | `…-windows-x64.zip` | unpack the whole folder, start `oc_next.exe`; SmartScreen: More info > Run anyway |
+| Windows, 64 bit | `…-windows-x64.zip` | unpack the whole folder, start `oc_next.exe` (Desk: `oc_desk.exe`); SmartScreen: More info > Run anyway |
 | Linux, 64 bit | `…-linux-x64.tar.gz` | unpack, start `OracleOneFlutter/oc_next`; it needs GTK 3, libsecret and a keyring that runs |
 
 iPhone and iPad: build it from the source, Apple allows no other way without a store.

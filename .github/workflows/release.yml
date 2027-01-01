@@ -66,6 +66,34 @@ jobs:
           mv "build/macos/Build/Products/Release/Oracle One Flutter.app" .
           codesign --verify --deep --strict "Oracle One Flutter.app"
           ditto -c -k --keepParent "Oracle One Flutter.app" "out/OracleOneFlutter-$GITHUB_REF_NAME-macos-arm64.zip"
+      - name: Oracle Desk, from the same code
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          tool/as-desk.sh
+          name="out/OracleDeskFlutter-$GITHUB_REF_NAME"
+          case ${{ matrix.system }} in
+            android)
+              export ANDROID_KEYSTORE="$RUNNER_TEMP/release.p12"
+              flutter build apk --release -t lib/main_desk.dart
+              "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep 'CN=Oracle One'
+              mv build/app/outputs/flutter-apk/app-release.apk "$name-android.apk" ;;
+            linux)
+              rm -r build/linux
+              flutter build linux --release -t lib/main_desk.dart
+              mv build/linux/x64/release/bundle OracleDeskFlutter && tar czf "$name-linux-x64.tar.gz" OracleDeskFlutter ;;
+            windows)
+              rm -r build/windows
+              flutter build windows --release -t lib/main_desk.dart
+              mv build/windows/x64/runner/Release OracleDeskFlutter && ls OracleDeskFlutter/oc_desk.exe OracleDeskFlutter/vcruntime140.dll
+              7z a -tzip "$name-windows-x64.zip" OracleDeskFlutter > /dev/null ;;
+            macos)
+              flutter build macos --release -t lib/main_desk.dart
+              mv "build/macos/Build/Products/Release/Oracle Desk Flutter.app" .
+              codesign --verify --deep --strict "Oracle Desk Flutter.app"
+              ditto -c -k --keepParent "Oracle Desk Flutter.app" "$name-macos-arm64.zip" ;;
+          esac
       - uses: actions/upload-artifact@v7
         with: { name: 'out-${{ matrix.system }}', path: out, if-no-files-found: error, retention-days: 3 }
   publish:
@@ -79,4 +107,4 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cd out && sha256sum * > SHA256SUMS.txt && ls -l && cd ..
-          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease --title "Oracle One Flutter $GITHUB_REF_NAME" --notes-file docs/release.md
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --prerelease --title "Oracle One and Oracle Desk in Flutter $GITHUB_REF_NAME" --notes-file docs/release.md
