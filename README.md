@@ -21,7 +21,7 @@ needs it there. It has no ssh and no server of its own. It asks the **Oracle One
 
 The key goes into the keychain or keystore of the device and nowhere else, and it is never sent: every request carries a seal made with it.
 
-Or let an AI do it with you: [docs/setup.th.md](docs/setup.th.md) has a page of words to paste, in Thai.
+Or let an AI do it with you: [docs/setup.md](docs/setup.md) has a page of words to paste ([ภาษาไทย](docs/setup.th.md)).
 
 ## Build
 
