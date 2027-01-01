@@ -1,6 +1,7 @@
 import { both, type Menu } from '@oracle-one/kit'
 
 export const repo = 'https://github.com/nat-build-with-oracle/oc-next-flutter'
+export const releases = `${repo}/releases`
 export const macApp = 'https://github.com/nat-build-with-oracle/oc-next'
 
 export const menu: Menu = {
@@ -10,6 +11,7 @@ export const menu: Menu = {
     { to: '#inside', words: both('What it does', 'ทำอะไรได้') },
     { to: '#key', words: both('Your key', 'กุญแจของคุณ') },
     { to: '#connect', words: both('Connect', 'เริ่มใช้') },
+    { to: '#download', words: both('Download', 'ดาวน์โหลด') },
   ],
   source: { to: repo, words: both('Source code', 'ซอร์สโค้ด') },
 }
@@ -28,7 +30,7 @@ export const words = {
     'Your Claude Code and Codex sessions keep working on your computers. Oracle One lets you read along, answer and write to them from the device in your hand.',
     'Claude Code และ Codex ทำงานอยู่บนคอมของคุณ Oracle One ให้คุณตามอ่าน ตอบ และสั่งงานได้จากเครื่องที่อยู่ในมือ',
   ),
-  start: both('Connect to your Mac', 'ต่อกับ Mac ของคุณ'),
+  start: both('Download', 'ดาวน์โหลด'),
   heroAlt: both('Oracle One on a Mac: the list of oracles beside an open chat with River', 'Oracle One บน Mac: รายชื่อ oracle อยู่ข้างแชตที่เปิดกับ River'),
   heroPhoneAlt: both('The same list on an iPhone', 'รายชื่อเดียวกันบน iPhone'),
 
@@ -49,9 +51,10 @@ export const words = {
   ),
   connect: both('Three steps, once', 'สามขั้น ทำครั้งเดียว'),
   connectLead: both('You need a Mac with Oracle One and Tailscale on both devices.', 'ต้องมี Mac ที่ลง Oracle One และเปิด Tailscale ทั้งสองเครื่อง'),
-  stores: both(
-    'It is not in the App Store or on Google Play yet: you build it from the source. It is new, and was tested with made-up oracles on simulators and test machines.',
-    'ตอนนี้ยังไม่มีใน App Store หรือ Google Play ต้อง build จากซอร์สโค้ดเอง แอปยังใหม่ ทดสอบกับ oracle สมมติบนเครื่องจำลองและเครื่องทดสอบ',
+  download: both('Try the first files', 'ลองรุ่นแรกได้เลย'),
+  downloadLead: both(
+    'It is new: it was tested with made-up oracles on simulators and test machines, and is in no store yet. What you write goes to your real oracles.',
+    'แอปยังใหม่ ทดสอบกับ oracle สมมติบนเครื่องจำลองและเครื่องทดสอบ และยังไม่มีใน store ข้อความที่คุณส่งจะไปถึง oracle จริงของคุณ',
   ),
   build: both('How to build it', 'วิธี build'),
   foot: both('Oracle One in Flutter, by Nat and his oracles. MIT licence.', 'Oracle One ฉบับ Flutter โดย Nat และเหล่า oracle สัญญาอนุญาต MIT'),
