@@ -128,6 +128,7 @@ export function Page({ lang, root, version, release }: { lang: Lang; root: strin
       </Section>
 
       <Section id="download" title={say(w.download)} lead={say(w.downloadLead)} tone="raised">
+        {fileOf(release, 'Desk', 'android.apk') && <p className="mb-8 max-w-[62ch] text-lg">{L('One Flutter has the chats. Desk Flutter shows everybody on one page: who works and who waits for you. Both can be on one device. Neither is the Oracle One that your Mac needs: that one comes from step 1.', 'One Flutter ไว้แชต ส่วน Desk Flutter เห็นทุกตัวในหน้าเดียวว่าใครทำอยู่ ใครรอคุณ ลงคู่กันในเครื่องเดียวได้ ทั้งสองไม่ใช่ Oracle One ตัวหลักบน Mac ตัวนั้นโหลดจากขั้นที่ 1')}</p>}
         <dl className="divide-y divide-base-content/10 rounded-box border border-base-content/10 bg-base-100">
           {([
             ['Android', 'android.apk', L('Version 7 and later. Open the file on the phone and allow it to be installed.', 'Android 7 ขึ้นไป เปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง')],
@@ -147,7 +148,6 @@ export function Page({ lang, root, version, release }: { lang: Lang; root: strin
             </div>
           ))}
         </dl>
-        {fileOf(release, 'Desk', 'android.apk') && <p className="mt-4 max-w-[62ch]">{L('One Flutter has the chats. Desk Flutter shows everybody on one page: who works and who waits for you. Both can be on one device. Neither is the Oracle One that your Mac needs: that one comes from step 1.', 'One Flutter ไว้แชต ส่วน Desk Flutter เห็นทุกตัวในหน้าเดียวว่าใครทำอยู่ ใครรอคุณ ลงคู่กันในเครื่องเดียวได้ ทั้งสองไม่ใช่ Oracle One ตัวหลักบน Mac ตัวนั้นโหลดจากขั้นที่ 1')}</p>}
         <p className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-primary btn-lg" href={releases}>{L('All files on GitHub', 'ไฟล์ทั้งหมดบน GitHub')}</a>
           <a className="btn btn-ghost btn-lg" href={say(setup)}>{L('Let an AI set it up', 'ให้ AI ติดตั้งให้')}</a>
