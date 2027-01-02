@@ -1,3 +1,4 @@
 #include "ephemeral/Flutter-Generated.xcconfig"
-// lipo of Xcode 27 says no to two architectures at once, and Flutter 3.41 asks it just that: Macs with Apple silicon only
+// lipo of Xcode 27 says no to two architectures at once, and Flutter 3.41 asks it just that: so one processor at a time.
+// FLUTTER_XCODE_ARCHS=x86_64 flutter build macos makes the one for Intel
 ARCHS = arm64
