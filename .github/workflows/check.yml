@@ -11,8 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, system: linux, out: build/linux/x64/release/bundle }
-          - { os: windows-latest, system: windows, out: build/windows/x64/runner/Release }
+          - { os: ubuntu-latest, system: linux, arch: x64, out: build/linux/x64/release/bundle }
+          # (a Raspberry Pi with a 64 bit system, and other computers with an ARM processor)
+          - { os: ubuntu-24.04-arm, system: linux, arch: arm64, out: build/linux/arm64/release/bundle }
+          - { os: windows-latest, system: windows, arch: x64, out: build/windows/x64/runner/Release }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults: { run: { shell: bash } }
@@ -34,12 +36,12 @@ jobs:
         run: flutter test integration_test/walk_test.dart -d windows --dart-define='FIXTURES=${{ github.workspace }}/test/fixtures' --dart-define='SHOTS=${{ github.workspace }}/shots'
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: "pictures-${{ matrix.system }}", path: shots, if-no-files-found: warn, retention-days: 7 }
+        with: { name: "pictures-${{ matrix.system }}-${{ matrix.arch }}", path: shots, if-no-files-found: warn, retention-days: 7 }
       - run: flutter build ${{ matrix.system }} --release
       - uses: actions/upload-artifact@v7
-        with: { name: "oracle-one-${{ matrix.system }}", path: "${{ matrix.out }}", retention-days: 7 }
+        with: { name: "oracle-one-${{ matrix.system }}-${{ matrix.arch }}", path: "${{ matrix.out }}", retention-days: 7 }
       # Oracle Desk: the same app with another first page, and with a name of its own
       - run: tool/as-desk.sh && rm -r build/${{ matrix.system }}
       - run: flutter build ${{ matrix.system }} --release -t lib/main_desk.dart
       - uses: actions/upload-artifact@v7
-        with: { name: "oracle-desk-${{ matrix.system }}", path: "${{ matrix.out }}", retention-days: 7 }
+        with: { name: "oracle-desk-${{ matrix.system }}-${{ matrix.arch }}", path: "${{ matrix.out }}", retention-days: 7 }

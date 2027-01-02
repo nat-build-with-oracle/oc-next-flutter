@@ -1,5 +1,5 @@
 name: release
-# A tag like v27.1.1-alpha.1830 builds the app for four systems and publishes them as one release.
+# A tag like v27.1.1-alpha.1830 builds the app for five systems and publishes them as one release.
 # (iPhone and iPad are not in it: Apple lets nobody install an app that is not signed by a member.)
 on:
   push:
@@ -12,7 +12,8 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, system: android }
-          - { os: ubuntu-latest, system: linux }
+          - { os: ubuntu-latest, system: linux, arch: x64 }
+          - { os: ubuntu-24.04-arm, system: linux, arch: arm64 }
           - { os: windows-latest, system: windows }
           # (the image with the Xcode of our own Macs: older ones refuse a package of mobile_scanner)
           - { os: xcode-27, system: macos }
@@ -50,7 +51,7 @@ jobs:
         if: matrix.system == 'linux'
         run: |
           flutter build linux --release
-          mv build/linux/x64/release/bundle OracleOneFlutter && tar czf "out/OracleOneFlutter-$GITHUB_REF_NAME-linux-x64.tar.gz" OracleOneFlutter
+          mv build/linux/${{ matrix.arch }}/release/bundle OracleOneFlutter && tar czf "out/OracleOneFlutter-$GITHUB_REF_NAME-linux-${{ matrix.arch }}.tar.gz" OracleOneFlutter
       - name: Windows
         if: matrix.system == 'windows'
         run: |
@@ -82,7 +83,7 @@ jobs:
             linux)
               rm -r build/linux
               flutter build linux --release -t lib/main_desk.dart
-              mv build/linux/x64/release/bundle OracleDeskFlutter && tar czf "$name-linux-x64.tar.gz" OracleDeskFlutter ;;
+              mv build/linux/${{ matrix.arch }}/release/bundle OracleDeskFlutter && tar czf "$name-linux-${{ matrix.arch }}.tar.gz" OracleDeskFlutter ;;
             windows)
               rm -r build/windows
               flutter build windows --release -t lib/main_desk.dart
@@ -95,7 +96,7 @@ jobs:
               ditto -c -k --keepParent "Oracle Desk Flutter.app" "$name-macos-arm64.zip" ;;
           esac
       - uses: actions/upload-artifact@v7
-        with: { name: 'out-${{ matrix.system }}', path: out, if-no-files-found: error, retention-days: 3 }
+        with: { name: 'out-${{ matrix.system }}${{ matrix.arch }}', path: out, if-no-files-found: error, retention-days: 3 }
   publish:
     needs: build
     runs-on: ubuntu-latest
