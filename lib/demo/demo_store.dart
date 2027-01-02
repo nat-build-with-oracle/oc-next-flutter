@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../door/door.dart';
 import '../door/trouble.dart';
 import '../door/wire.dart';
 import '../state/model.dart';
@@ -24,6 +25,8 @@ class DemoStore extends ChangeNotifier implements Store {
   final Set<Timer> _timers = {};
   String? _open;
 
+  @override
+  final ServerKind kind = ServerKind.one;
   @override
   final Link link = const Link(LinkState.online);
   @override

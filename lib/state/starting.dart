@@ -284,6 +284,15 @@ class Starting extends ChangeNotifier {
   }
 }
 
+/// Another chat with the same cat of a purrclaws server, empty until somebody writes in it. It stands open when it is there.
+Future<void> newChat(Store store, {required String folder, required String account}) async {
+  final told = await store.ask('/one/open', body: {'folder': folder, 'account': account});
+  if (told case {'id': final String id}) {
+    await untilNews(store, () => store.row(id) != null, const Duration(seconds: 5));
+    if (store.row(id) != null) store.open = id;
+  }
+}
+
 /// Waits for the news that make this true, and no longer than [most].
 Future<void> untilNews(Store store, bool Function() isTrue, Duration most) async {
   if (isTrue()) return;

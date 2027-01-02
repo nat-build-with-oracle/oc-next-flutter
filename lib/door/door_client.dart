@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
 
+import 'door.dart';
 import 'seal.dart';
 import 'trouble.dart';
 import 'wire.dart';
@@ -28,7 +29,7 @@ class Halt {
 ///
 /// The key never leaves this object. What goes out is a seal made with it, over the method, the path and the body; and nothing at all
 /// is asked before the Mac has proved that it has the same key.
-class DoorClient {
+class DoorClient implements Door {
   DoorClient(
     Uri address,
     this._key, {
@@ -46,6 +47,8 @@ class DoorClient {
   /// so long after a broken line a file is tried again, and twice as long each time
   final Duration again;
 
+  @override
+  ServerKind get kind => ServerKind.one;
   final Uri base;
   final String _key;
   String? _word;
@@ -73,6 +76,7 @@ class DoorClient {
   }
 
   /// Who answers there, and does it take this key?
+  @override
   Future<Hello> hello() async {
     final h = Hello.read(await _object('/one/hello', wait: 12));
     if (h == null || h.app != 'one') throw const DoorTrouble(TroubleKind.notOracleOne);
@@ -83,10 +87,12 @@ class DoorClient {
   /// whoever listens stops, the line is closed at once: nothing goes on in the background.
   ///
   /// [every]: news no more often than that, in seconds, for a device on a phone's line.
+  @override
   Stream<DoorNews> live({Map<String, double> known = const {}, double? every}) =>
       _lines('/one/live', {'lasts': known, 'every': ?every}, silence: silence).map(DoorNews.read);
 
   /// The end of a chat. [had] and [after]: what is here already, so that only what is new has to come.
+  @override
   Future<Talk> talk(String id, {int? bytes, String? had, String? after}) async => Talk.read(
     await _object(
       _path('/one/talk', {'id': id, if (bytes != null) 'bytes': '$bytes', 'had': ?had, 'after': ?after}),
@@ -98,6 +104,7 @@ class DoorClient {
 
   /// Words for a chat. [files]: as [upload] and [carry] named them. [sleeps]: it has to be woken first, and that takes long. [isLarge]: one of
   /// the files is, and the Mac may still be bringing it to the computer of the chat.
+  @override
   Future<void> say(String id, String text, {List<String> files = const [], bool sleeps = false, bool isLarge = false}) => _post(
     '/one/say',
     {'id': id, 'text': text, if (files.isNotEmpty) 'files': files},
@@ -111,6 +118,7 @@ class DoorClient {
   );
 
   /// A picture or a file goes to the Mac first; the words that take it along name what comes back here.
+  @override
   Future<String> upload(Uint8List bytes, String name) => _upload(bytes, name, null);
   Future<String> _upload(Uint8List bytes, String name, Halt? halt) async {
     final j = _decode((await _send('POST', _path('/one/file', {'name': name}), bytes, 180, type: 'application/octet-stream', halt: halt)));
@@ -130,6 +138,7 @@ class DoorClient {
   /// A file of any size, straight from the disk: BigFile.swift in oc-next. The Mac says how much of a large one it has, and it goes on from
   /// there, after a broken line and after a new start of the app. To send a piece twice does no harm: it only counts where the last one
   /// ended. [chat]: whose computer it is for, so that the Mac takes it there ahead of the words. [tells]: how much is there, 0 to 1.
+  @override
   Future<String> carry(String path, String name, {String? chat, void Function(double)? tells, Halt? halt}) async {
     final file = File(path), f = await file.stat();
     if (f.type != FileSystemEntityType.file || f.size == 0) throw const DoorTrouble(TroubleKind.refused, status: 404, message: noFile);
@@ -204,25 +213,33 @@ class DoorClient {
     }
   }
 
+  @override
   Future<Menu?> menu(String id) async => Menu.read((await _object(_path('/one/menu', {'id': id}), wait: 15))['ask']);
 
+  @override
   Future<void> choose(String id, Menu menu, {int? option, List<int>? several, String? text, bool cancel = false}) =>
       _post('/one/choose', {'id': id, 'menu': menu.raw, 'option': ?option, 'several': ?several, 'text': ?text, 'cancel': cancel}, wait: 28);
 
+  @override
   Future<void> allow(String id, {required bool yes, bool always = false, String? reason}) =>
       _post('/one/allow', {'id': id, 'allow': yes, 'always': always, 'reason': ?reason}, wait: 20);
 
+  @override
   Future<void> interrupt(String id) => _post('/one/esc', {'id': id}, wait: 20);
+  @override
   Future<void> wake(String id) => _post('/one/wake', {'id': id}, wait: 240);
 
   /// Without [anyway] the Mac refuses when something would stop with it.
+  @override
   Future<void> sleep(String id, {bool anyway = false}) => _post('/one/sleep', {'id': id, if (anyway) 'anyway': true}, wait: 75);
 
   /// What was read, pinned or written here. [marks]: "s:" and the id -> the last answer that was read.
+  @override
   Future<void> done({Map<String, String>? marks, Map<String, bool>? pins, List<String>? order, Map<String, double>? talked, Map<String, double>? written}) =>
       _post('/one/done', {'marks': ?marks, 'pins': ?pins, 'order': ?order, 'talked': ?talked, 'written': ?written});
 
   /// Anything else the door knows: GET without a [body], POST with one. 404 "not here" is a Mac that is older than the page that asks.
+  @override
   Future<Object?> ask(String path, {Map<String, String> query = const {}, Object? body, int wait = 30}) async {
     final to = query.isEmpty ? path : _path(path, query);
     final d = await _send(body == null ? 'GET' : 'POST', to, body == null ? null : utf8.encode(jsonEncode(body)), wait);
@@ -234,12 +251,15 @@ class DoorClient {
   }
 
   /// The same for what is no JSON; [body]: bytes that go there.
+  @override
   Future<Uint8List> bytes(String path, {Map<String, String> query = const {}, Uint8List? body, int wait = 60}) =>
       _send(body == null ? 'GET' : 'POST', query.isEmpty ? path : _path(path, query), body, wait, type: 'application/octet-stream');
 
+  @override
   Future<Uint8List> face(String soul) => _send('GET', _path('/one/face', {'id': soul}), null, 30);
 
   /// A picture of a transcript, by the `src` of its block: "shot:ID/AT.png" and "disk:ID|PATH".
+  @override
   Future<Uint8List> picture(String src) {
     if (src.startsWith('disk:')) {
       final i = src.indexOf('|');
@@ -251,6 +271,7 @@ class DoorClient {
   }
 
   /// Another network, or back from the background: every open line is dropped, and the Mac has to prove itself again.
+  @override
   void renew() {
     doubt();
     final old = _http;
@@ -264,6 +285,7 @@ class DoorClient {
     _asking = null;
   }
 
+  @override
   void close() {
     _isClosed = true;
     renew();

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../door/door.dart';
 import '../door/trouble.dart';
 import '../state/model.dart';
 import '../state/starting.dart' show crewsOf;
@@ -162,8 +163,10 @@ class _DeskPageState extends State<DeskPage> {
       return _store.link.state == LinkState.offline
           ? Nothing(
               Icons.cloud_off_outlined,
-              L('ต่อกับ Mac ไม่ได้', 'The Mac does not answer'),
-              L('เปิด Oracle One บน Mac และ Tailscale ทั้งสองเครื่อง', 'Open Oracle One on the Mac, and Tailscale on both.'),
+              _store.kind == ServerKind.purr ? L('ต่อกับ purrclaws ไม่ได้', 'purrclaws does not answer') : L('ต่อกับ Mac ไม่ได้', 'The Mac does not answer'),
+              _store.kind == ServerKind.purr
+                  ? L('เปิด purrclaws และ Tailscale ทั้งสองเครื่อง', 'Start purrclaws, and Tailscale on both.')
+                  : L('เปิด Oracle One บน Mac และ Tailscale ทั้งสองเครื่อง', 'Open Oracle One on the Mac, and Tailscale on both.'),
               button: Pill(L('ลองอีกครั้ง', 'Try again'), _store.refresh),
             )
           : const SkeletonRows();
@@ -402,16 +405,12 @@ class _Top extends StatelessWidget {
         if (link.trouble?.kind == TroubleKind.unpaired)
           Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Pill(L('Mac ไม่รู้จักเครื่องนี้แล้ว จับคู่ใหม่', 'The Mac does not know this device any more. Pair again'), onPairAgain),
+            child: Pill(L('ปลายทางไม่รู้จักเครื่องนี้แล้ว จับคู่ใหม่', 'It does not know this device any more. Pair again'), onPairAgain),
           )
         else if (link.state != LinkState.online)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Txt(
-              L('สายไปหา Mac หลุด กำลังต่อใหม่ นี่คือภาพล่าสุด', 'The line to the Mac is gone and is tried again. This is how it was.'),
-              Role.label,
-              color: t.danger,
-            ),
+            child: Txt(L('สายหลุด กำลังต่อใหม่ นี่คือภาพล่าสุด', 'The line is gone and is tried again. This is how it was.'), Role.label, color: t.danger),
           ),
         if (lost > 0)
           Padding(

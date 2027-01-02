@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oc_next/door/door.dart';
 import 'package:oc_next/door/trouble.dart';
 import 'package:oc_next/state/pairing.dart';
 
@@ -72,6 +73,13 @@ void main() {
     expect(Pairing.read('10.0.2.2:47993', allowEmulator: true).address.host, '10.0.2.2');
   });
 
+  test('whose port it is: a Mac stands over what was chosen, for its key is never sent', () {
+    expect(Pairing.code(_link, kind: ServerKind.purr)!.kind, ServerKind.one);
+    expect(Pairing.code('https://garden.example.ts.net:4748/?pair=$_key')!.kind, ServerKind.purr);
+    expect(Pairing.code('https://garden.example.ts.net:4851/?pair=$_key', kind: ServerKind.purr)!.kind, ServerKind.purr);
+    expect(Pairing.read('garden.example.ts.net', kind: ServerKind.purr).address.port, 4748);
+  });
+
   test('the key is in no words', () => expect('${Pairing.code('https://studio.example.ts.net/?pair=$_key')}', isNot(contains(_key))));
 
   test('MemoryVault', () async {
@@ -108,6 +116,19 @@ void main() {
       });
     });
     tearDown(() => binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+
+    test('several in one entry, the newest first, and one that an older app wrote', () async {
+      const v = SecureVault();
+      kept['pairing'] = '{"address":"https://studio.example.ts.net:4749","key":"$_key"}';
+      final cats = Pairing(address: Uri.parse('https://garden.example.ts.net:4748'), key: '', kind: ServerKind.purr);
+      await v.write(cats);
+      expect(kept.length, 1);
+      expect([for (final p in await v.all()) (p.name, p.kind, p.key)], [('garden', ServerKind.purr, ''), ('studio', ServerKind.one, _key)]);
+      await v.clear();
+      expect((await v.read())!.name, 'studio');
+      await v.clear();
+      expect(kept, isEmpty);
+    });
 
     test('keeps both, and forgets both', () async {
       const v = SecureVault();

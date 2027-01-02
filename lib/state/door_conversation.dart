@@ -956,8 +956,12 @@ String _whyUnread(DoorTrouble e) => switch (e.kind) {
 /// What the Mac said, in words for a person. What nobody knows is shown as the Mac said it.
 String doorWords(DoorTrouble e) => switch (e.message) {
   _ when e.kind == TroubleKind.unpaired => L(
-    'Mac ไม่รู้จักเครื่องนี้แล้ว สแกนโค้ดจาก Oracle One บน Mac ใหม่',
-    'The Mac does not know this device any more. Scan the code of Oracle One on the Mac again.',
+    'ปลายทางไม่รู้จักเครื่องนี้แล้ว จับคู่ใหม่ได้ที่หน้ารายชื่อ',
+    'It does not know this device any more. Pair it again from the list.',
+  ),
+  'it is still at work, and nothing was sent' => L(
+    'มันยังทำงานอยู่ และยังไม่ได้ส่งอะไร ส่งอีกครั้งได้เลย',
+    'It was still at work, and nothing was sent. Send it again.',
   ),
   'no connection' || '' => L('ต่อเครื่องนั้นไม่ติด', 'No connection to that computer.'),
   'it is not there any more' => L('แชทนี้ไม่อยู่แล้ว', 'This chat is not there any more.'),

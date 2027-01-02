@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
 import 'demo/demo_store.dart';
 import 'desk/desk_page.dart';
+import 'door/door.dart';
 import 'door/door_client.dart';
+import 'purr/purr_door.dart';
 import 'state/door_store.dart';
 import 'state/keep.dart';
 import 'state/pairing.dart';
@@ -49,6 +52,10 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
 
   /// the Mac on the screen, or the one that is to be paired again
   Pairing? _mac;
+
+  /// Every server this device knows, in an order that stays: a switch does not move them about. And whether one more is being added.
+  List<Pairing> _servers = const [];
+  bool _isAdding = false;
 
   /// the key of a Mac that was left is being taken out of this device, or would not go
   bool _isForgetting = false, _isStuck = false;
@@ -115,13 +122,16 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
     }
     await widget.stands?.call();
     Pairing? p;
-    if (await widget.looks.read(_left) != null) {
+    final isLeft = await widget.looks.read(_left) != null;
+    if (isLeft) {
       // this Mac was left, and its key would not go: nobody connects with it again
-      await widget.keep.clear();
+      await _clearWords();
       await _forget();
-    } else {
+    }
+    if (!_isStuck) {
       try {
         p = await widget.vault.read();
+        _servers = _inOrder(await widget.vault.all());
       } on VaultTrouble {
         // it has to be paired again: the page for it stands there
       }
@@ -134,9 +144,16 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
     });
   }
 
+  static List<Pairing> _inOrder(List<Pairing> all) => [...all]..sort((a, b) => '${a.name} ${a.address}'.compareTo('${b.name} ${b.address}'));
+
   void _enter(Pairing p) {
     _mac = p;
-    _store = DoorStore(door: DoorClient(p.address, p.key), keep: _lent = LentKeep(widget.keep.of(p.address)));
+    _isAdding = false;
+    final own = _lent = LentKeep(widget.keep.of(p.address));
+    _store = DoorStore(
+      door: p.kind == ServerKind.purr ? PurrDoor(p.address, p.key, keep: own) : DoorClient(p.address, p.key),
+      keep: own,
+    );
     if (widget.opens case final id?) _store!.open = id;
     _look.turned = {};
     _folded = '';
@@ -159,14 +176,53 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   static const _folds = 'folds';
 
   Future<void> _paired(Pairing p) async {
-    await widget.vault.write(p);
+    // (one that was left and whose key would not go goes now)
+    final stuck = _isStuck ? await _oldest() : null;
+    await widget.vault.write(p, instead: stuck);
     await widget.looks.write(_left, '');
+    final all = _inOrder(await widget.vault.all());
     if (!mounted) return;
     setState(() {
       _isStuck = false;
+      _servers = all;
       _enter(p);
     });
   }
+
+  Future<Uri?> _oldest() async {
+    try {
+      return (await widget.vault.read())?.address;
+    } on VaultTrouble {
+      return null;
+    }
+  }
+
+  /// Another of the servers this device knows: one press, and back with one more. What was written here stays for when one comes back.
+  void _switch(Pairing p) {
+    if (_store == null || p.address == _mac?.address) return;
+    setState(() {
+      _close();
+      _enter(p);
+    });
+    // (where it cannot be kept, only the next start begins with the other one)
+    unawaited(_stands(p));
+  }
+
+  Future<void> _writing = Future.value();
+
+  /// The one on the screen stands first in the vault, one write after the other.
+  Future<void> _stands(Pairing p) => _writing = _writing.then((_) async {
+    try {
+      if ((await widget.vault.read())?.address != p.address) await widget.vault.write(p);
+    } on VaultTrouble {
+      // (the vault stays as it was)
+    }
+  });
+
+  void _add() => setState(() {
+    _close();
+    _isAdding = true;
+  });
 
   /// The store writes what it has, and after that nothing more.
   void _close() {
@@ -191,15 +247,39 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   static const _left = 'left';
 
   Future<void> _leave() async {
+    final left = _mac;
     setState(() {
       _close();
       _mac = null;
       _isForgetting = true;
     });
+    // (what is taken out is the first one: it has to be this one)
+    if (left != null) await _stands(left);
     await widget.looks.write(_left, 'yes');
     // what was said there does not stay here either, whatever becomes of the key
-    await widget.keep.clear();
+    await _clearWords();
     await _forget();
+    if (_isStuck) return;
+    // the next one this device knows, if there is one
+    Pairing? next;
+    try {
+      next = await widget.vault.read();
+      _servers = _inOrder(await widget.vault.all());
+    } on VaultTrouble {
+      // (the first page stands there)
+    }
+    if (mounted && next != null && _store == null) setState(() => _enter(next!));
+  }
+
+  /// The words of the one that is left. Those of the others stay.
+  Future<void> _clearWords() async {
+    var all = const <Pairing>[];
+    try {
+      all = await widget.vault.all();
+    } on VaultTrouble {
+      // (then nobody knows of any other)
+    }
+    all.length > 1 ? await widget.keep.of(all.first.address).clear() : await widget.keep.clear();
   }
 
   /// Takes the key out of this device. Where that fails the page says so: nobody may think that it is gone.
@@ -259,7 +339,8 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
                 ? Scaffold(body: Center(child: Text(L('กำลังลบรหัสออกจากเครื่องนี้…', 'Removing the key from this device…'))))
                 : ConnectPage(
                     onPaired: _paired,
-                    again: _mac?.address,
+                    again: _isAdding ? null : _mac?.address,
+                    kind: _isAdding ? (_mac?.kind == ServerKind.one ? ServerKind.purr : ServerKind.one) : _mac?.kind ?? ServerKind.one,
                     onBack: switch (_mac) {
                       final p? => () => setState(() => _enter(p)),
                       _ => null,
@@ -269,6 +350,11 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
                   )
           : _inside(
               Home(
+                key: ValueKey(demo == null ? '${_mac?.address}' : 'demo'),
+                servers: demo == null ? _servers : const [],
+                server: demo == null ? _mac : null,
+                onSwitch: _switch,
+                onAdd: demo == null ? _add : null,
                 store: store,
                 onDisconnect: demo == null ? _leave : _leaveDemo,
                 onPairAgain: demo == null ? _pairAgain : null,
@@ -303,7 +389,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   }
 
   Widget _inside(Home one) {
-    final Widget page = widget.isDesk ? DeskPage(one: one) : one;
+    final Widget page = widget.isDesk ? DeskPage(key: one.key, one: one) : one;
     return _demo == null ? page : _Example(onEnd: _leaveDemo, child: page);
   }
 }

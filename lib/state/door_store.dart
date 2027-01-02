@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../door/door.dart';
 import '../door/door_client.dart';
 import '../door/herd.dart';
 import '../door/trouble.dart';
@@ -60,7 +61,9 @@ class DoorStore extends ChangeNotifier implements Store {
     ready = _begin();
   }
 
-  final DoorClient door;
+  final Door door;
+  @override
+  ServerKind get kind => door.kind;
   final Keep keep;
 
   /// so long without the line, and every computer counts as silent

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../door/door.dart';
 import '../door/trouble.dart';
 import '../state/listing.dart' show colorOf, lettersOf;
 import '../state/model.dart';
@@ -9,6 +10,7 @@ import '../state/starting.dart';
 import '../state/store.dart';
 import '../words.dart';
 import 'branch_form.dart';
+import 'cat_form.dart';
 import 'face.dart';
 import 'form.dart';
 import 'parts.dart';
@@ -17,7 +19,9 @@ import 'theme.dart';
 // A new session, a side job, and the end of one. NewSession.swift and ios/One/BranchForm.swift in oc-next.
 
 /// A new session in a folder that the Mac names; [host]: on this computer first. It opens when it is there.
-Future<void> startSession(BuildContext context, Store store, {String? host}) => showForm(context, _NewForm(store, host));
+/// With purrclaws: an empty chat with one of its cats.
+Future<void> startSession(BuildContext context, Store store, {String? host}) =>
+    showForm(context, store.kind == ServerKind.purr ? CatForm(store) : _NewForm(store, host));
 
 /// A side job: a worktree off the repository of this chat, with an oracle in it.
 Future<void> branchOff(BuildContext context, Store store, ChatRow row) => showForm(context, BranchForm(store, row));

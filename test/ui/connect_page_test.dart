@@ -288,7 +288,7 @@ void main() {
     await t.enterText(find.byType(TextField).first, 'https://studio.example.ts.net:4749');
     for (final k in ['wrong', 'stage']) {
       await t.enterText(find.byType(TextField).last, k);
-      await t.tap(find.text('Connect'));
+      await connect(t);
       await t.pumpAndSettle();
     }
     expect(tried, ['wrong', 'stage']);
