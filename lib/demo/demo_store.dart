@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
@@ -7,6 +8,7 @@ import '../door/wire.dart';
 import '../state/model.dart';
 import '../state/store.dart';
 import '../words.dart';
+import 'demo_mac.dart';
 
 /// A few made-up oracles on made-up computers, for whoever wants to look around and has no Mac yet. All of it lives in this memory:
 /// nothing is read from anywhere, nothing goes out, nothing is kept.
@@ -17,6 +19,7 @@ class DemoStore extends ChangeNotifier implements Store {
 
   final DateTime now;
   late List<ChatRow> _rows;
+  late final DemoMac _mac = DemoMac(this);
   final Map<String, DemoConversation> _talks = {};
   final Set<Timer> _timers = {};
   String? _open;
@@ -47,12 +50,15 @@ class DemoStore extends ChangeNotifier implements Store {
     if (asked.isNotEmpty) {
       return Listing(found: here.where((r) => asked.every('${r.name} ${r.place} ${r.line}'.toLowerCase().contains)).toList());
     }
+    bool isShown(ChatRow r) => jobs || r.body.worktree == null || r.id == _open;
     final souls = {for (final r in here) r.soul.id: r.soul}.values.toList()..sort((a, b) => a.name.compareTo(b.name));
     return Listing(
       needs: here.where((r) => r.state == ChatState.needsYou).toList(),
-      recent: here.where((r) => r.state != ChatState.needsYou && (r.talked > 0 || r.isPinned || r.id == _open)).toList()
+      recent: here.where((r) => r.state != ChatState.needsYou && isShown(r) && (r.talked > 0 || r.isPinned || r.id == _open)).toList()
         ..sort((a, b) => a.isPinned != b.isPinned ? (a.isPinned ? -1 : 1) : b.talked.compareTo(a.talked)),
-      all: [for (final s in souls) SoulRow(look: s, chats: here.where((r) => r.soul.id == s.id).toList())],
+      all: [
+        for (final s in souls) SoulRow(look: s, chats: here.where((r) => r.soul.id == s.id && isShown(r)).toList()),
+      ].where((s) => s.chats.isNotEmpty).toList(),
     );
   }
 
@@ -69,13 +75,13 @@ class DemoStore extends ChangeNotifier implements Store {
     notifyListeners();
   }
 
-  void _set(String id, {ChatState? state, String? line, Author? lineAuthor, bool? isUnread, bool? isPinned, double? talked}) {
+  void _set(String id, {ChatState? state, String? line, Author? lineAuthor, bool? isUnread, bool? isPinned, double? talked, Body? body}) {
     _rows = [
       for (final r in _rows)
         r.id != id
             ? r
             : ChatRow(
-                body: r.body,
+                body: body ?? r.body,
                 soul: r.soul,
                 name: r.name,
                 place: r.place,
@@ -86,7 +92,7 @@ class DemoStore extends ChangeNotifier implements Store {
                 isUnread: isUnread ?? r.isUnread,
                 isPinned: isPinned ?? r.isPinned,
                 talked: talked ?? r.talked,
-                at: line == null ? r.at : _ms(DateTime.now()),
+                at: line == null ? r.at : demoMs(DateTime.now()),
               ),
     ];
     notifyListeners();
@@ -104,27 +110,60 @@ class DemoStore extends ChangeNotifier implements Store {
   @override
   DemoConversation conversation(String id) => _talks[id] ??= _talk(this, id);
 
-  static const _notHere = DoorTrouble(TroubleKind.refused, status: 404, message: 'not here');
+  // ── what its Mac does with them ──
 
-  /// The screens take it as they take an older Mac: what needs more is not offered, or says so.
+  void news() => notifyListeners();
+
+  void add(String id, SoulLook soul, String target, String pane, String? job) {
+    final now = DateTime.now();
+    _rows = [..._rows, _row(id, soul, target.isEmpty ? 'studio' : target.split('@').last, pane, ChatState.awake, '', now, talked: now, job: job)];
+    notifyListeners();
+  }
+
+  void remove(String id) {
+    _rows = _rows.where((r) => r.id != id).toList();
+    if (_open == id) _open = null;
+    notifyListeners();
+  }
+
+  /// [pane]: '' for one that sleeps
+  void seat(String id, String pane, String? room) {
+    final r = row(id)!;
+    _set(
+      id,
+      body: _body(id, r.soul, r.body.host, pane, r.state, job: r.body.worktree, room: room),
+    );
+  }
+
   @override
-  Object? told(String page) => null;
+  Object? told(String page) => switch (page) {
+    'missions' => _mac.missions,
+    'canvases' => _mac.canvases,
+    _ => null,
+  };
   @override
-  Future<Object?> ask(String path, {Map<String, String> query = const {}, Object? body, int wait = 30}) async => throw _notHere;
+  Future<Object?> ask(String path, {Map<String, String> query = const {}, Object? body, int wait = 30}) => _mac.ask(path, query, body);
   @override
-  Future<Uint8List> bytes(String path, {Map<String, String> query = const {}, Uint8List? body, int wait = 60}) async => throw _notHere;
+  Future<Uint8List> bytes(String path, {Map<String, String> query = const {}, Uint8List? body, int wait = 60}) => _mac.bytes(path, query, body);
   @override
-  Future<Uint8List> picture(String src) async => throw _notHere;
+  Future<Uint8List> picture(String src) async => throw const DoorTrouble(TroubleKind.refused, status: 404, message: 'no such picture');
 
   @override
   Future<void> pin(String id, bool on) async => _set(id, isPinned: on);
   @override
-  Future<void> wake(String id) async => _set(id, state: ChatState.awake);
+  Future<void> wake(String id) async {
+    _set(id, state: ChatState.awake);
+    // (in a place of its own)
+    seat(id, 'w${_woken++}:p1', null);
+  }
+
+  int _woken = 50;
   @override
   Future<void> sleep(String id, {bool anyway = false}) async {
     if (row(id)?.state == ChatState.working && !anyway) throw const DoorTrouble(TroubleKind.refused, status: 409, message: 'it stirs: works');
     conversation(id)._stop();
     _set(id, state: ChatState.asleep);
+    seat(id, '', null);
   }
 
   @override
@@ -193,10 +232,18 @@ class DemoConversation extends ChangeNotifier implements Conversation {
 
   @override
   void addPath(String name, String path, int size, {required bool isPicture, bool isCopy = false}) =>
-      _change(() => problem = L('ไฟล์ใหญ่ส่งได้เมื่อต่อกับ Mac แล้ว', 'A large file needs a real Mac'));
+      _change(() => files = [...files, Draft.at(path, id: 'file-${_made++}', name: name, size: size, isPicture: isPicture, isCopy: isCopy, sent: name)]);
+
+  /// What the picker of a phone made for this app alone goes again.
+  static void _clean(Draft f) {
+    if (f.isCopy && f.path != null) File(f.path!).delete().ignore();
+  }
 
   @override
-  void removeFile(String file) => _change(() => files = files.where((f) => f.id != file).toList());
+  void removeFile(String file) {
+    files.where((f) => f.id == file).forEach(_clean);
+    _change(() => files = files.where((f) => f.id != file).toList());
+  }
 
   @override
   String? say(String words) => _mine(words, const []);
@@ -207,13 +254,15 @@ class DemoConversation extends ChangeNotifier implements Conversation {
     if (words.isEmpty && own.isEmpty) return;
     _draft = '';
     files = [];
+    own.forEach(_clean);
     _mine(words, [for (final f in own) Attached(name: f.name, bytes: f.bytes, isPicture: f.isPicture)]);
   }
 
   String _mine(String words, List<Attached> own) {
     final it = 'sent-${_made++}', now = DateTime.now();
     _change(() => bubbles = [...bubbles, Bubble(id: it, author: Author.me, text: words, at: now, files: own)]);
-    _store._set(id, line: words.isEmpty ? own.first.name : words, lineAuthor: Author.me, talked: _ms(now));
+    _store._mac.hears(_store.row(id)!.soul.id, words);
+    _store._set(id, line: words.isEmpty ? own.first.name : words, lineAuthor: Author.me, talked: demoMs(now));
     _answers(
       L(
         'ได้รับข้อความแล้วครับ นี่คือ **ตัวอย่าง** ผมเป็น oracle สมมติ คำตอบนี้เขียนไว้ล่วงหน้า และไม่มีอะไรถูกส่งออกจากเครื่องนี้\n\n'
@@ -277,62 +326,78 @@ class DemoConversation extends ChangeNotifier implements Conversation {
 
 const _menu = 'solis-studio', _approval = 'homekeeper-attic', _works = 'river-studio', _done = 'solis-attic', _sleeps = 'night-watch-attic';
 
-const _solis = SoulLook(id: 'demo-co/solis-oracle', name: 'Solis', color: 0xFFC9A227, letters: 'So');
-const _river = SoulLook(id: 'demo-co/river-oracle', name: 'River', color: 0xFF2F7F8E, letters: 'Ri');
-const _home = SoulLook(id: 'demo-co/homekeeper-oracle', name: 'Homekeeper', color: 0xFF8A4F9D, letters: 'Ho');
-const _night = SoulLook(id: 'demo-co/night-watch-oracle', name: 'Night Watch', color: 0xFFC2577A, letters: 'NW', emoji: '🦉');
-
-double _ms(DateTime d) => d.millisecondsSinceEpoch.toDouble();
-
 String get _which => L('ประตูสวนควรเป็นสีอะไรดีครับ?', 'Which colour should the garden gate have?');
 
+Body _body(String id, SoulLook soul, String host, String pane, ChatState state, {String? job, String? room}) => Body(
+  id: id,
+  session: 'demo-$id',
+  target: host == 'studio' ? '' : 'kim@$host',
+  user: 'kim',
+  host: host,
+  hsession: 'main',
+  pane: pane,
+  title: soul.name,
+  agent: 'claude',
+  room: room,
+  status: switch (state) {
+    ChatState.needsYou => 'blocked',
+    ChatState.working => 'working',
+    ChatState.asleep => 'asleep',
+    _ => 'idle',
+  },
+  cwd: '/srv/code/${soul.id}${job == null ? '' : '/wt/$job'}',
+);
+
+ChatRow _row(
+  String id,
+  SoulLook soul,
+  String host,
+  String pane,
+  ChatState state,
+  String line,
+  DateTime at, {
+  required DateTime talked,
+  Work? work,
+  String? job,
+  String? room,
+  bool isUnread = false,
+  bool isPinned = false,
+}) => ChatRow(
+  body: _body(id, soul, host, pane, state, job: job, room: room),
+  soul: soul,
+  name: soul.name,
+  place: [host, ?job].join(' · '),
+  state: state,
+  line: line,
+  work: work,
+  isUnread: isUnread,
+  isPinned: isPinned,
+  talked: demoMs(talked),
+  at: demoMs(at),
+);
+
 List<ChatRow> _people(DateTime now) {
-  double ago(int minutes) => _ms(now.subtract(Duration(minutes: minutes)));
-  ChatRow row(String id, SoulLook soul, String host, ChatState state, String line, int said, {Work? work, bool isUnread = false, bool isPinned = false}) =>
-      ChatRow(
-        body: Body(
-          id: id,
-          session: 'demo-$id',
-          target: host == 'studio' ? '' : 'kim@$host',
-          user: 'kim',
-          host: host,
-          hsession: 'main',
-          pane: state == ChatState.asleep ? '' : 'w1:$id',
-          title: soul.name,
-          agent: 'claude',
-          status: switch (state) {
-            ChatState.needsYou => 'blocked',
-            ChatState.working => 'working',
-            ChatState.asleep => 'asleep',
-            _ => 'idle',
-          },
-          cwd: '/srv/code/${soul.id}',
-        ),
-        soul: soul,
-        name: soul.name,
-        place: host,
-        state: state,
-        line: line,
-        work: work,
-        isUnread: isUnread,
-        isPinned: isPinned,
-        talked: ago(said + 2),
-        at: ago(said),
-      );
+  DateTime ago(int minutes) => now.subtract(Duration(minutes: minutes));
+  ChatRow row(String id, SoulLook soul, String host, String pane, ChatState state, String line, int said, {Work? work, String? room, bool isNew = false}) =>
+      _row(id, soul, host, pane, state, line, ago(said), talked: ago(said + 2), work: work, room: room, isUnread: isNew, isPinned: isNew);
+  final [solis, river, home, night] = demoSouls;
+  final garden = L('ห้องสวน', 'Garden');
   return [
-    row(_menu, _solis, 'studio', ChatState.needsYou, _which, 2),
-    row(_approval, _home, 'attic', ChatState.needsYou, 'Bash: rm -r build', 1),
+    row(_menu, solis, 'studio', 'w2:p1', ChatState.needsYou, _which, 2, room: garden),
+    row(_approval, home, 'attic', 'w1:p1', ChatState.needsYou, 'Bash: rm -r build', 1),
     row(
       _works,
-      _river,
+      river,
       'studio',
+      'w2:p2',
       ChatState.working,
       L('กำลังทดสอบ', 'Running the tests'),
       3,
-      work: Work(kind: DoingKind.tool, tool: 'Bash', detail: 'flutter test', since: ago(1)),
+      work: Work(kind: DoingKind.tool, tool: 'Bash', detail: 'flutter test', since: demoMs(ago(1))),
+      room: garden,
     ),
-    row(_done, _solis, 'attic', ChatState.awake, L('เสร็จแล้วครับ ตารางอยู่ในแชทนี้', 'Done. The table is in this chat'), 20, isUnread: true, isPinned: true),
-    row(_sleeps, _night, 'attic', ChatState.asleep, L('ราตรีสวัสดิ์ครับ', 'Good night'), 600),
+    row(_done, solis, 'attic', 'w2:p1', ChatState.awake, L('เสร็จแล้วครับ ตารางอยู่ในแชทนี้', 'Done. The table is in this chat'), 20, isNew: true),
+    row(_sleeps, night, 'attic', '', ChatState.asleep, L('ราตรีสวัสดิ์ครับ', 'Good night'), 600),
   ];
 }
 
@@ -374,7 +439,7 @@ DemoConversation _talk(DemoStore s, String id) {
           tool: 'Bash',
           detail: 'rm -r build',
           at: ago(1),
-          approval: Approval(id: 'approval', tool: 'Bash', at: _ms(ago(1)), input: const {'command': 'rm -r build'}),
+          approval: Approval(id: 'approval', tool: 'Bash', at: demoMs(ago(1)), input: const {'command': 'rm -r build'}),
         ),
       );
     case _works:
@@ -416,11 +481,13 @@ DemoConversation _talk(DemoStore s, String id) {
           ),
         ],
       );
-    default:
+    case _sleeps:
       return DemoConversation._(
         s,
         id,
         bubbles: [me(L('วันนี้พอแค่นี้ ขอบคุณนะ', 'That is all for today, thank you'), 602), it(L('ราตรีสวัสดิ์ครับ', 'Good night'), 600)],
       );
+    default:
+      return DemoConversation._(s, id);
   }
 }
