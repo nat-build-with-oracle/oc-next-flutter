@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:oc_next/door/door.dart';
 import 'package:oc_next/door/trouble.dart';
 import 'package:oc_next/door/wire.dart';
 import 'package:oc_next/state/model.dart';
@@ -67,6 +68,8 @@ class FakeStore extends ChangeNotifier implements Store {
 
   /// All of these may be set inside [change].
   List<ChatRow> rows = [];
+  @override
+  ServerKind kind = ServerKind.one;
   @override
   Link link = const Link(LinkState.online);
   @override

@@ -4,19 +4,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../door/door.dart';
 import '../state/pairing.dart';
 import '../words.dart';
 import 'arrows.dart';
 
 /// The camera, looking for the one code that is ours. It goes back with a [Pairing], or with nothing.
 class ScanPage extends StatefulWidget {
-  const ScanPage({super.key});
+  const ScanPage({super.key, this.kind = ServerKind.one});
+  final ServerKind kind;
 
   /// the plugin has no camera for Windows and Linux, and a television has none
   static bool get isSupported => !isTelevision && const {TargetPlatform.iOS, TargetPlatform.android, TargetPlatform.macOS}.contains(defaultTargetPlatform);
 
-  static Future<Pairing?> open(BuildContext context) =>
-      Navigator.of(context).push<Pairing>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const ScanPage()));
+  static Future<Pairing?> open(BuildContext context, {ServerKind kind = ServerKind.one}) =>
+      Navigator.of(context).push<Pairing>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => ScanPage(kind: kind)));
 
   @override
   State<ScanPage> createState() => _ScanPageState();
@@ -54,7 +56,7 @@ class _ScanPageState extends State<ScanPage> {
   void _sees(BarcodeCapture seen) {
     if (_isFound || !mounted) return;
     for (final b in seen.barcodes) {
-      final p = Pairing.code(b.rawValue ?? '', allowEmulator: kDebugMode);
+      final p = Pairing.code(b.rawValue ?? '', allowEmulator: kDebugMode, kind: widget.kind);
       if (p == null) continue;
       _isFound = true;
       Navigator.of(context).pop(p);
@@ -86,7 +88,11 @@ class _ScanPageState extends State<ScanPage> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Text(
-                _isOther
+                widget.kind == ServerKind.purr
+                    ? (_isOther
+                          ? L('QR นี้ไม่มีรหัสของ purrclaws', 'That code is not from purrclaws')
+                          : L('ส่องกล้องไปที่ QR ของ purrclaws', 'Point the camera at the code of purrclaws'))
+                    : _isOther
                     ? L('QR นี้ไม่ใช่ของ Oracle One เปิด ตั้งค่า > iPad บน Mac', 'That code is not from Oracle One. On the Mac open Settings > iPad')
                     : L(
                         'ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วส่องกล้องไปที่ QR',

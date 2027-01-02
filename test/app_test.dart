@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oc_next/app.dart';
+import 'package:oc_next/door/door.dart';
 import 'package:oc_next/state/keep.dart';
 import 'package:oc_next/state/pairing.dart';
 import 'package:oc_next/ui/connect_page.dart';
@@ -21,10 +22,18 @@ class _Vault extends MemoryVault {
   }
 
   @override
-  Future<void> clear() async {
+  Future<void> clear([Uri? at]) async {
     await wait?.future;
     if (isLocked) throw const VaultTrouble();
-    await super.clear();
+    await super.clear(at);
+  }
+
+  /// it gives what it has, and takes nothing new
+  bool isFull = false;
+  @override
+  Future<void> write(Pairing p, {Uri? instead}) async {
+    if (isFull) throw const VaultTrouble();
+    await super.write(p, instead: instead);
   }
 }
 
@@ -177,5 +186,97 @@ void main() {
     await start(t);
     expect(find.byType(Home), findsOneWidget);
     expect((await vault.read())!.key, 'new');
+  });
+
+  group('a Mac and a purrclaws server', () {
+    final cats = Pairing(address: Uri.parse('https://garden.example.ts.net:4748'), key: '', kind: ServerKind.purr);
+    Future<void> both(WidgetTester t) async {
+      await start(t);
+      home(t).onAdd!();
+      await settle(t);
+      expect((connect(t).again, connect(t).kind), (null, ServerKind.purr));
+      await pair(t, cats);
+    }
+
+    testWidgets('one press goes there, one more comes back, and each keeps its own words', (t) async {
+      await start(t);
+      // (with one server there is nothing to switch)
+      expect(find.byType(ServerChips), findsNothing);
+      home(t).store.conversation('a').draft = 'for the Mac';
+      await both(t);
+      expect(home(t).store.kind, ServerKind.purr);
+      expect(draft(t), isEmpty);
+      home(t).store.conversation('a').draft = 'for the cats';
+      for (final (name, kind, words) in [
+        ('studio', ServerKind.one, 'for the Mac'),
+        ('garden', ServerKind.purr, 'for the cats'),
+        ('studio', ServerKind.one, 'for the Mac'),
+      ]) {
+        await t.tap(find.descendant(of: find.byType(ServerChips), matching: find.text(name)));
+        await settle(t);
+        expect((home(t).store.kind, draft(t)), (kind, words));
+        expect((await vault.read())!.address.host, startsWith(name));
+      }
+      expect((await vault.all()).length, 2);
+      // the next start begins where one was
+      await start(t);
+      expect(home(t).store.kind, ServerKind.one);
+      expect(home(t).servers.length, 2);
+    });
+
+    testWidgets('back from adding, without a new one', (t) async {
+      await start(t);
+      home(t).onAdd!();
+      await settle(t);
+      await t.tap(find.byTooltip('Back'));
+      await settle(t);
+      expect((home(t).store.kind, home(t).servers.length), (ServerKind.one, 1));
+    });
+
+    testWidgets('leaving one takes its words and its key, and the other one stands there', (t) async {
+      await start(t);
+      home(t).store.conversation('a').draft = 'for the Mac';
+      await both(t);
+      home(t).store.conversation('a').draft = 'for the cats';
+      home(t).onDisconnect();
+      await settle(t);
+      expect((home(t).store.kind, draft(t)), (ServerKind.one, 'for the Mac'));
+      expect((await vault.all()).single.kind, ServerKind.one);
+      expect(keep.of(cats.address).all, isEmpty);
+    });
+
+    testWidgets('the one that is left goes, also when the vault did not take the last switch', (t) async {
+      await both(t);
+      vault.isFull = true;
+      home(t).onSwitch!(_mac('studio'));
+      await settle(t);
+      home(t).store.conversation('a').draft = 'for the Mac';
+      home(t).onDisconnect();
+      await settle(t);
+      expect((await vault.all()).single.kind, ServerKind.purr);
+      expect(home(t).store.kind, ServerKind.purr);
+      expect(keep.of(_mac('studio').address).all, isEmpty);
+    });
+
+    testWidgets('a key that goes at the second try: the other server stands there then', (t) async {
+      await both(t);
+      vault.isLocked = true;
+      home(t).onDisconnect();
+      await settle(t);
+      vault.isLocked = false;
+      await t.ensureVisible(find.text('Try to remove it again'));
+      await t.tap(find.text('Try to remove it again'));
+      await settle(t);
+      expect(home(t).store.kind, ServerKind.one);
+    });
+
+    testWidgets('one whose key would not go does not come back with the next pairing', (t) async {
+      await start(t);
+      vault.isLocked = true;
+      home(t).onDisconnect();
+      await settle(t);
+      await pair(t, cats);
+      expect((await vault.all()).single.kind, ServerKind.purr);
+    });
   });
 }

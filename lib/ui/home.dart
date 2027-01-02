@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../door/door.dart';
 import '../state/model.dart';
+import '../state/pairing.dart';
 import '../state/store.dart';
 import '../words.dart';
 import 'arrows.dart';
@@ -45,8 +47,20 @@ class Home extends StatefulWidget {
     this.onTheme,
     this.language,
     this.theme = ThemeMode.system,
+    this.servers = const [],
+    this.server,
+    this.onSwitch,
+    this.onAdd,
   });
   final Store store;
+
+  /// every server this device knows, and the one that stands here
+  final List<Pairing> servers;
+  final Pairing? server;
+  final void Function(Pairing to)? onSwitch;
+
+  /// one more. null: it is not offered
+  final VoidCallback? onAdd;
 
   /// Forget this Mac. The person was asked already.
   final VoidCallback onDisconnect;
@@ -301,8 +315,17 @@ class _HomeState extends State<Home> {
     );
   }
 
-  Widget _listPage() =>
-      ListPage(key: _list, store: _store, isBeside: _isWide, look: _look, onSettings: _settings, onPairAgain: widget.onPairAgain, onPage: _goTo, page: _page);
+  Widget _listPage() => ListPage(
+    key: _list,
+    store: _store,
+    isBeside: _isWide,
+    look: _look,
+    onSettings: _settings,
+    onPairAgain: widget.onPairAgain,
+    onPage: _goTo,
+    page: _page,
+    servers: ServerChips.of(widget),
+  );
 
   Widget _chatPage(String id) {
     final back = _isWide ? null : _back;
@@ -425,6 +448,34 @@ class _HomeState extends State<Home> {
   }
 }
 
+/// From one server to the other and back with one press. Only where there are several.
+class ServerChips extends StatelessWidget {
+  const ServerChips(this.servers, this.now, this.onSwitch, {super.key});
+  final List<Pairing> servers;
+  final Pairing? now;
+  final void Function(Pairing to) onSwitch;
+
+  static ServerChips? of(Home home) => switch (home.onSwitch) {
+    final to? when home.servers.length > 1 => ServerChips(home.servers, home.server, to),
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) => SideScroll(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+    child: Row(
+      children: [
+        for (final (i, p) in servers.indexed) ...[
+          if (i > 0) const SizedBox(width: 6),
+          PillChip(p.name, () => onSwitch(p), isOn: p.address == now?.address, icon: serverIcon(p.kind), label: '${p.name}, ${p.kind.app}'),
+        ],
+      ],
+    ),
+  );
+}
+
+IconData serverIcon(ServerKind k) => k == ServerKind.purr ? Icons.pets_outlined : Icons.desktop_mac_outlined;
+
 /// The open one is no longer there.
 class ChatGone extends StatelessWidget {
   const ChatGone(this.onBack, {super.key});
@@ -457,11 +508,13 @@ class _SettingsState extends State<Settings> {
   late ThemeMode _theme = widget.home.theme;
 
   Future<void> _leave() async {
-    final mac = widget.home.store.mac?.machine ?? 'Mac', pages = Navigator.of(context);
+    final mac = widget.home.server?.name ?? widget.home.store.mac?.machine ?? 'Mac', pages = Navigator.of(context);
     final yes = await sure(
       context,
       L('ออกจาก $mac?', 'Leave $mac?'),
-      L('แชทยังอยู่ครบ จะต่อกลับต้องสแกน QR อีกครั้ง', 'The chats stay. To come back, scan the code once more.'),
+      widget.home.store.kind == ServerKind.purr
+          ? L('แชทยังอยู่ครบ จะต่อกลับต้องใส่ที่อยู่อีกครั้ง', 'The chats stay. To come back, connect with its address once more.')
+          : L('แชทยังอยู่ครบ จะต่อกลับต้องสแกน QR อีกครั้ง', 'The chats stay. To come back, scan the code once more.'),
       L('เลิกเชื่อมต่อ', 'Disconnect'),
       isDanger: true,
     );
@@ -487,6 +540,41 @@ class _SettingsState extends State<Settings> {
           ),
           const SizedBox(height: 12),
           ListenableBuilder(listenable: home.store, builder: (context, _) => _mac(home.store)),
+          if (ServerChips.of(home) != null || home.onAdd != null) ...[
+            const SizedBox(height: 12),
+            PaperCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (ServerChips.of(home) != null) ...[
+                    Txt(L('สลับไปที่', 'Switch to'), Role.body),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        for (final p in home.servers)
+                          PillChip(
+                            '${p.name} · ${p.kind.app}',
+                            () {
+                              Navigator.pop(context);
+                              home.onSwitch!(p);
+                            },
+                            isOn: p.address == home.server?.address,
+                            icon: serverIcon(p.kind),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (home.onAdd case final add?)
+                    Pill(L('เพิ่ม Mac หรือ purrclaws…', 'Add a Mac or purrclaws…'), () {
+                      Navigator.pop(context);
+                      add();
+                    }, isWide: true),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           if (home.onLang case final onLang?)
             _choice<Lang?>(L('ภาษา', 'Language'), _lang, [(null, L('ตามเครื่อง', 'Automatic')), (Lang.th, 'ไทย'), (Lang.en, 'English')], (v) {
@@ -526,15 +614,15 @@ class _SettingsState extends State<Settings> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: t.ink(0.06), shape: BoxShape.circle),
-                child: Icon(Icons.desktop_mac_outlined, size: 22, color: t.text),
+                child: Icon(serverIcon(store.kind), size: 22, color: t.text),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Txt(mac?.machine ?? 'Mac', Role.name),
-                    if (mac?.version case final v?) Txt('Oracle One $v', Role.small, color: t.text2),
+                    Txt(store.kind == ServerKind.purr ? widget.home.server?.name ?? 'purrclaws' : mac?.machine ?? 'Mac', Role.name),
+                    if (mac?.version case final v?) Txt('${store.kind.app} $v', Role.small, color: t.text2),
                     Txt(words, Role.small.weigh(FontWeight.w500), color: ink),
                   ],
                 ),

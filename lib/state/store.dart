@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 
+import '../door/door.dart';
 import '../door/wire.dart';
 import 'model.dart';
 
 /// Everything the screens may ask. `DoorStore` (door_store.dart) is the real one.
 abstract interface class Store implements Listenable {
+  /// who answers: what only a Mac with herdr can do is not offered with the other
+  ServerKind get kind;
   Link get link;
   Hello? get mac;
 

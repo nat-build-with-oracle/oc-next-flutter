@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../door/door.dart';
 import '../door/door_client.dart';
 import '../door/trouble.dart';
 import '../door/wire.dart';
+import '../purr/purr_door.dart';
+import '../state/keep.dart';
 import '../state/pairing.dart';
 import '../words.dart';
 import 'arrows.dart';
@@ -12,7 +15,8 @@ import 'privacy_page.dart';
 import 'scan_page.dart';
 
 /// Why it did not work, in words a person can do something with.
-String connectWords(DoorTrouble t) => switch (t.kind) {
+String connectWords(DoorTrouble t, [ServerKind kind = ServerKind.one]) => switch (t.kind) {
+  _ when kind == ServerKind.purr => _purrWords(t),
   TroubleKind.noConnection => L(
     'ไม่มีใครตอบ ดูว่า Oracle One เปิดอยู่บน Mac และ Tailscale เปิดอยู่ทั้งสองเครื่อง',
     'Nobody answers. Check that Oracle One is open on the Mac, and that Tailscale is on here and there',
@@ -29,9 +33,28 @@ String connectWords(DoorTrouble t) => switch (t.kind) {
     t.message.isEmpty ? L('Mac ไม่รับ ลองอีกครั้ง', 'The Mac said no. Try again') : L('Mac ไม่รับ: ${t.message}', 'The Mac said no: ${t.message}'),
 };
 
+String _purrWords(DoorTrouble t) => switch (t.kind) {
+  TroubleKind.noConnection => L(
+    'ไม่มีใครตอบ ดูว่าเครื่องที่รัน purrclaws เปิดอยู่ และ Tailscale เปิดอยู่ทั้งสองเครื่อง',
+    'Nobody answers. Check that the computer with purrclaws is on, and that Tailscale is on here and there',
+  ),
+  TroubleKind.unpaired => L(
+    'purrclaws ไม่รู้จักเครื่องนี้ สั่ง purrbot pair บนเครื่องนั้น แล้วใช้ลิงก์ที่ได้',
+    'purrclaws does not know this device. Run purrbot pair on that computer and use the link it prints',
+  ),
+  TroubleKind.shut => L('เครื่องเปิดอยู่ แต่ purrclaws ยังไม่ทำงาน', 'The computer is on, but purrclaws does not run there'),
+  TroubleKind.notOracleOne => L('มีคนตอบ แต่ไม่ใช่ purrclaws ดูที่อยู่อีกครั้ง', 'Something answers there, but it is not purrclaws. Check the address'),
+  TroubleKind.late => L('มีอะไรเปลี่ยนไประหว่างนั้น ลองอีกครั้ง', 'Something changed there meanwhile. Try again'),
+  TroubleKind.badAddress => L('อ่านเป็นที่อยู่ไม่ได้ ใช้ลิงก์จาก purrbot pair', 'That is not an address. Use the link that purrbot pair prints'),
+  TroubleKind.refused =>
+    t.message.isEmpty
+        ? L('purrclaws ไม่รับ ลองอีกครั้ง', 'purrclaws said no. Try again')
+        : L('purrclaws ไม่รับ: ${t.message}', 'purrclaws said no: ${t.message}'),
+};
+
 /// The first screen: scan the code that Oracle One shows on the Mac, paste its link, or type the address and the key.
 class ConnectPage extends StatefulWidget {
-  const ConnectPage({super.key, required this.onPaired, this.tries, this.again, this.onBack, this.onForget, this.onLookAround});
+  const ConnectPage({super.key, required this.onPaired, this.tries, this.again, this.kind = ServerKind.one, this.onBack, this.onForget, this.onLookAround});
 
   /// The Mac has answered, and takes the key. Whoever gets it keeps it.
   final Future<void> Function(Pairing) onPaired;
@@ -41,6 +64,9 @@ class ConnectPage extends StatefulWidget {
 
   /// the Mac that does not know this device any more: its address stands there already, with the reason
   final Uri? again;
+
+  /// whom the person most likely wants to connect
+  final ServerKind kind;
 
   /// back to that Mac, without a new key
   final VoidCallback? onBack;
@@ -58,7 +84,9 @@ class ConnectPage extends StatefulWidget {
 class _ConnectPageState extends State<ConnectPage> {
   late final _address = TextEditingController(text: widget.again?.toString());
   final _key = TextEditingController();
-  late String? _problem = widget.again == null ? null : connectWords(const DoorTrouble(TroubleKind.unpaired));
+  late String? _problem = widget.again == null ? null : connectWords(const DoorTrouble(TroubleKind.unpaired), widget.kind);
+  late ServerKind _kind = widget.kind;
+  bool get _isPurr => _kind == ServerKind.purr;
   String _before = '';
   bool _isBusy = false;
 
@@ -76,7 +104,7 @@ class _ConnectPageState extends State<ConnectPage> {
   }
 
   static Future<Hello> _hello(Pairing p) async {
-    final door = DoorClient(p.address, p.key);
+    final Door door = p.kind == ServerKind.purr ? PurrDoor(p.address, p.key, keep: MemoryKeep()) : DoorClient(p.address, p.key);
     try {
       return await door.hello();
     } finally {
@@ -90,7 +118,7 @@ class _ConnectPageState extends State<ConnectPage> {
   /// by letter has to be finished first.
   void _typed(String now) {
     final isPasted = now.length > _before.length + 1;
-    if (isPasted ? Pairing.code(now, allowEmulator: kDebugMode) : null case final p?) _fill(p);
+    if (isPasted ? Pairing.code(now, allowEmulator: kDebugMode, kind: _kind) : null case final p?) _fill(p);
     _before = _address.text;
     if (_problem != null) _says(null);
   }
@@ -98,27 +126,28 @@ class _ConnectPageState extends State<ConnectPage> {
   void _fill(Pairing p) {
     _address.text = _before = '${p.address}';
     _key.text = p.key;
+    if (p.kind != _kind) setState(() => _kind = p.kind);
   }
 
   Future<void> _paste() async {
     final said = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
     if (!mounted || _isBusy) return;
-    if (Pairing.code(said, allowEmulator: kDebugMode) case final p?) {
+    if (Pairing.code(said, allowEmulator: kDebugMode, kind: _kind) case final p?) {
       _fill(p);
       return _connect();
     }
     try {
-      _address.text = _before = '${Pairing.read(said, allowEmulator: kDebugMode).address}';
+      _address.text = _before = '${Pairing.read(said, allowEmulator: kDebugMode, kind: _kind).address}';
       _says(null);
     } on DoorTrouble catch (e) {
       // (what lies on the clipboard may be anything: it is not shown)
-      _says(connectWords(e));
+      _says(connectWords(e, _kind));
     }
   }
 
   Future<void> _scan() async {
     FocusScope.of(context).unfocus();
-    final p = await ScanPage.open(context);
+    final p = await ScanPage.open(context, kind: _kind);
     if (!mounted || p == null) return;
     _fill(p);
     await _connect();
@@ -128,10 +157,11 @@ class _ConnectPageState extends State<ConnectPage> {
     if (_isBusy) return;
     final Pairing p;
     try {
-      final r = Pairing.read(_address.text, allowEmulator: kDebugMode);
+      final r = Pairing.read(_address.text, allowEmulator: kDebugMode, kind: _kind), kind = Pairing.kindAt(r.address) ?? _kind;
       // (a whole link may also have been put where the key belongs)
       final key = r.key ?? Pairing.code(_key.text, allowEmulator: kDebugMode)?.key ?? _key.text.trim();
-      if (key.isEmpty) {
+      // (the owner of the tailnet needs none with purrclaws: it says so itself when it wants one)
+      if (key.isEmpty && kind == ServerKind.one) {
         return _says(
           L(
             'ยังไม่มีรหัส วางลิงก์ทั้งเส้นจาก ตั้งค่า > iPad ใน Oracle One บน Mac',
@@ -139,9 +169,9 @@ class _ConnectPageState extends State<ConnectPage> {
           ),
         );
       }
-      _fill(p = Pairing(address: r.address, key: key));
+      _fill(p = Pairing(address: r.address, key: key, kind: kind));
     } on DoorTrouble catch (e) {
-      return _says(connectWords(e));
+      return _says(connectWords(e, _kind));
     }
     FocusScope.of(context).unfocus();
     setState(() {
@@ -157,12 +187,12 @@ class _ConnectPageState extends State<ConnectPage> {
       } on DoorTrouble {
         rethrow;
       } catch (_) {
-        problem = L('ต่อได้แล้ว แต่เก็บรหัสไว้ในเครื่องนี้ไม่ได้ ลองอีกครั้ง', 'The Mac answers, but this device could not keep the key. Try again');
+        problem = L('ต่อได้แล้ว แต่เก็บรหัสไว้ในเครื่องนี้ไม่ได้ ลองอีกครั้ง', 'It answers, but this device could not keep the key. Try again');
       }
     } on DoorTrouble catch (e) {
-      problem = connectWords(e);
+      problem = connectWords(e, p.kind);
     } catch (_) {
-      problem = connectWords(DoorTrouble.noConnection);
+      problem = connectWords(DoorTrouble.noConnection, p.kind);
     }
     if (!mounted) return;
     setState(() {
@@ -213,6 +243,24 @@ class _ConnectPageState extends State<ConnectPage> {
                     ),
                     const SizedBox(height: 20),
                   ],
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      for (final k in ServerKind.values)
+                        ChoiceChip(
+                          label: Text(k == ServerKind.one ? L('Mac ที่มี Oracle One', 'Mac with Oracle One') : k.app),
+                          selected: k == _kind,
+                          onSelected: _isBusy
+                              ? null
+                              : (_) => setState(() {
+                                  _kind = k;
+                                  _problem = null;
+                                }),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
                   if (ScanPage.isSupported) ...[
                     FilledButton.icon(
                       onPressed: _isBusy ? null : _scan,
@@ -224,7 +272,9 @@ class _ConnectPageState extends State<ConnectPage> {
                   ],
                   _field(
                     _address,
-                    L('ลิงก์ หรือที่อยู่ของ Mac', 'Link, or address of the Mac'),
+                    _isPurr
+                        ? L('ลิงก์ หรือที่อยู่ของ purrclaws', 'Link, or address of purrclaws')
+                        : L('ลิงก์ หรือที่อยู่ของ Mac', 'Link, or address of the Mac'),
                     onChanged: _typed,
                     type: TextInputType.url,
                     action: TextInputAction.next,
@@ -235,7 +285,7 @@ class _ConnectPageState extends State<ConnectPage> {
                   const SizedBox(height: 12),
                   _field(
                     _key,
-                    L('รหัส', 'Key'),
+                    _isPurr ? L('รหัส (ไม่ต้องใส่ ถ้าคุณเป็นเจ้าของ tailnet)', 'Key (not needed by the owner of the tailnet)') : L('รหัส', 'Key'),
                     isSecret: true,
                     onChanged: (_) {
                       if (_problem != null) _says(null);
@@ -265,21 +315,29 @@ class _ConnectPageState extends State<ConnectPage> {
                     ),
                   ],
                   const SizedBox(height: 28),
-                  _Steps([
-                    L('เปิด Oracle One บน Mac ของคุณ', 'Open Oracle One on your Mac'),
-                    L('เปิด Tailscale ทั้งสองเครื่อง บัญชีเดียวกัน', 'Turn Tailscale on, here and there, with one account'),
-                    ScanPage.isSupported
-                        ? L('ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วสแกน QR', 'In Oracle One on the Mac open Settings > iPad and scan the code')
-                        : isTelevision
-                        ? L(
-                            'ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วพิมพ์ที่อยู่กับรหัสที่นี่',
-                            'In Oracle One on the Mac open Settings > iPad, and type the address and the key here',
-                          )
-                        : L(
-                            'ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วก๊อปลิงก์มาวางที่นี่',
-                            'In Oracle One on the Mac open Settings > iPad, and paste the link here',
-                          ),
-                  ]),
+                  if (_isPurr)
+                    _Steps([
+                      L('เปิด purrclaws บนเครื่องของคุณ', 'Start purrclaws on your computer'),
+                      L('เปิด Tailscale ทั้งสองเครื่อง', 'Turn Tailscale on, here and there'),
+                      L('สั่ง purrbot pair ที่นั่น แล้วใช้ลิงก์ที่ได้ที่นี่', 'Run purrbot pair there, and use its link here'),
+                      L('ลิงก์นั้นเป็นกุญแจของผู้ดูแล ใช้กับเครื่องของคุณเองเท่านั้น', 'That link is the key of its admin: use it on devices of your own only'),
+                    ])
+                  else
+                    _Steps([
+                      L('เปิด Oracle One บน Mac ของคุณ', 'Open Oracle One on your Mac'),
+                      L('เปิด Tailscale ทั้งสองเครื่อง บัญชีเดียวกัน', 'Turn Tailscale on, here and there, with one account'),
+                      ScanPage.isSupported
+                          ? L('ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วสแกน QR', 'In Oracle One on the Mac open Settings > iPad and scan the code')
+                          : isTelevision
+                          ? L(
+                              'ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วพิมพ์ที่อยู่กับรหัสที่นี่',
+                              'In Oracle One on the Mac open Settings > iPad, and type the address and the key here',
+                            )
+                          : L(
+                              'ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วก๊อปลิงก์มาวางที่นี่',
+                              'In Oracle One on the Mac open Settings > iPad, and paste the link here',
+                            ),
+                    ]),
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: () => PrivacyPage.open(context),

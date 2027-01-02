@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Step;
 
+import '../door/door.dart';
 import '../door/trouble.dart';
 import '../door/wire.dart' show Author;
 import '../state/model.dart';
@@ -279,7 +280,10 @@ class _TalkState extends State<_Talk> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
-      final side = room.maxWidth < 600 ? 12.0 : 24.0, width = max(0.0, min(720.0, room.maxWidth - 2 * side)), link = widget.store.link;
+      final side = room.maxWidth < 600 ? 12.0 : 24.0,
+          width = max(0.0, min(720.0, room.maxWidth - 2 * side)),
+          link = widget.store.link,
+          server = widget.store.kind == ServerKind.purr ? 'purrclaws' : L('Mac', 'your Mac');
       return Column(
         children: [
           Expanded(
@@ -316,11 +320,8 @@ class _TalkState extends State<_Talk> {
                   trouble: link.state != LinkState.offline
                       ? null
                       : link.trouble?.kind == TroubleKind.unpaired
-                      ? L(
-                          'Mac ไม่รู้จักเครื่องนี้แล้ว จับคู่ใหม่ได้ที่หน้ารายชื่อ',
-                          'Your Mac does not know this device any more. Pair it again from the list.',
-                        )
-                      : L('ต่อ Mac ไม่ติด กำลังต่อใหม่ให้เอง', 'No connection to your Mac. It tries again by itself.'),
+                      ? L('ปลายทางไม่รู้จักเครื่องนี้แล้ว จับคู่ใหม่ได้ที่หน้ารายชื่อ', 'It does not know this device any more. Pair it again from the list.')
+                      : L('ต่อ $server ไม่ติด กำลังต่อใหม่ให้เอง', 'No connection to $server. It tries again by itself.'),
                   onPick: widget.onPick,
                   onSent: _at.toEnd,
                 ),

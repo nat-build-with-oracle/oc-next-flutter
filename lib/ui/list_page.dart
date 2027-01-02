@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../door/door.dart';
 import '../door/trouble.dart';
 import '../state/model.dart';
 import '../state/store.dart';
@@ -19,7 +20,8 @@ import 'tree_view.dart';
 /// not there.
 List<(IconData, String, bool, Widget)> pagesOf(Store store, {Widget? now}) => [
   if (hasMissions(store)) (Icons.flag_outlined, L('ภารกิจ', 'Missions'), now is MissionsPage, MissionsPage(store: store)),
-  (Icons.grid_view_outlined, L('ห้อง', 'Rooms'), now is RoomsPage, RoomsPage(store: store)),
+  // (a room is made of panes in herdr)
+  if (store.kind == ServerKind.one) (Icons.grid_view_outlined, L('ห้อง', 'Rooms'), now is RoomsPage, RoomsPage(store: store)),
   if (hasCanvases(store))
     (
       Icons.draw_outlined,
@@ -44,8 +46,12 @@ class ListPage extends StatefulWidget {
     this.onPage,
     this.page,
     this.isBeside = false,
+    this.servers,
   });
   final Store store;
+
+  /// the way from one server to another, over everything else
+  final Widget? servers;
   final VoidCallback onSettings;
 
   /// null: it keeps its own, for as long as it stands there
@@ -281,21 +287,30 @@ class ListPageState extends State<ListPage> {
   Widget _nobody(String? host) => Nothing(
     Icons.hive_outlined,
     host == null ? L('ยังไม่มี oracle', 'No oracles yet') : L('ไม่มีใครอยู่ที่ $host', 'Nobody is at $host'),
-    L('oracle ที่เปิดอยู่ใน herdr จะขึ้นที่นี่เอง', 'Oracles that are open in herdr show up here by themselves'),
+    _store.kind == ServerKind.purr
+        ? L('แมวในทีมของ purrclaws จะขึ้นที่นี่เอง', 'The cats in the teams of purrclaws show up here by themselves')
+        : L('oracle ที่เปิดอยู่ใน herdr จะขึ้นที่นี่เอง', 'Oracles that are open in herdr show up here by themselves'),
   );
 
   /// Why there is no line, and the one thing that helps.
   Widget _trouble() {
-    final t = T.of(context), kind = _store.link.trouble?.kind, mac = _store.mac?.machine ?? 'Mac', isStranger = kind == TroubleKind.unpaired;
+    final t = T.of(context),
+        kind = _store.link.trouble?.kind,
+        mac = _store.mac?.machine ?? (_store.kind == ServerKind.purr ? 'purrclaws' : 'Mac'),
+        isStranger = kind == TroubleKind.unpaired;
     final (icon, words) = switch (kind) {
       TroubleKind.unpaired => (Icons.qr_code_scanner, L('$mac ไม่รู้จักเครื่องนี้แล้ว', '$mac does not know this device any more')),
       TroubleKind.shut => (
         Icons.web_asset_off,
-        L('Oracle One ปิดอยู่บน $mac เปิดไว้แล้วจะต่อเอง', 'Oracle One is not open on $mac. Open it there, and this connects by itself.'),
+        _store.kind == ServerKind.purr
+            ? L('purrclaws ไม่ได้ทำงานอยู่ เปิดแล้วจะต่อเอง', 'purrclaws does not run. Start it, and this connects by itself.')
+            : L('Oracle One ปิดอยู่บน $mac เปิดไว้แล้วจะต่อเอง', 'Oracle One is not open on $mac. Open it there, and this connects by itself.'),
       ),
       TroubleKind.notOracleOne => (
         Icons.help_outline,
-        L('มีคนตอบ แต่ไม่ใช่ Oracle One ดูว่ามันเปิดอยู่บน $mac', 'Something answers, but it is not Oracle One. Check that it is open on $mac.'),
+        _store.kind == ServerKind.purr
+            ? L('มีคนตอบ แต่ไม่ใช่ purrclaws', 'Something answers, but it is not purrclaws.')
+            : L('มีคนตอบ แต่ไม่ใช่ Oracle One ดูว่ามันเปิดอยู่บน $mac', 'Something answers, but it is not Oracle One. Check that it is open on $mac.'),
       ),
       _ => (
         Icons.wifi_off,
@@ -400,6 +415,7 @@ class ListPageState extends State<ListPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ?widget.servers,
             _top(),
             if (_store.hosts.length > 1) _chips(),
             Expanded(
@@ -486,7 +502,11 @@ class ListPageState extends State<ListPage> {
         ),
         if (isBeside) _switch(Icons.call_split, _jobsWords, _look.jobs, _jobsTurn),
         RoundButton(Icons.settings_outlined, L('ตั้งค่า', 'Settings'), widget.onSettings),
-        RoundButton(Icons.add, L('เปิด session ใหม่', 'New session'), () => startSession(context, _store, host: host)),
+        RoundButton(
+          Icons.add,
+          _store.kind == ServerKind.purr ? L('แชทใหม่', 'New chat') : L('เปิด session ใหม่', 'New session'),
+          () => startSession(context, _store, host: host),
+        ),
         if (!isBeside || !fits && onPage != null) _more(hasJobs: !isBeside),
       ],
     );

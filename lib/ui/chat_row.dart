@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../door/door.dart';
 import '../door/trouble.dart';
 import '../door/wire.dart' show Author;
 import '../state/model.dart';
 import '../state/steps.dart' show workLine;
+import '../state/starting.dart' show newChat;
 import '../state/store.dart';
 import '../words.dart';
 import 'connect_page.dart' show connectWords;
@@ -415,13 +417,26 @@ List<List<Deed>> deedsOf(Store store, ChatRow row) {
           ? deed(Icons.push_pin_outlined, L('เลิกปักหมุด', 'Unpin'), (_, say) => _try(say, null, () => store.pin(row.id, false)))
           : deed(Icons.push_pin, L('ปักหมุดไว้บนสุด', 'Pin to the top'), (_, say) => _try(say, null, () => store.pin(row.id, true))),
       // the others cannot sleep, and a computer that does not answer can do neither
-      if (b.agent == 'claude' && !row.isSilent)
+      if (store.kind == ServerKind.one && b.agent == 'claude' && !row.isSilent)
         // (not by its state: one whose last answer failed says that, also while it sleeps)
         b.pane.isEmpty
             ? deed(Icons.light_mode_outlined, L('ปลุก', 'Wake'), (page, say) => wakeUp(page, store, row, say: say))
             : deed(Icons.bedtime_outlined, L('ให้หลับ', 'Let it sleep'), (page, say) => letSleep(page, store, row, say: say)),
     ],
-    if (isThere)
+    if (store.kind == ServerKind.purr)
+      [
+        deed(
+          Icons.add_comment_outlined,
+          L('แชทใหม่', 'New chat'),
+          (_, say) => _try(
+            say,
+            null,
+            () => newChat(store, folder: b.cwd, account: b.target),
+            kind: store.kind,
+          ),
+        ),
+      ]
+    else if (isThere)
       [
         deed(Icons.call_split, L('worktree ใหม่…', 'New worktree…'), (page, _) => branchOff(page, store, row)),
         if (b.worktree != null) deed(Icons.cancel_outlined, L('ปิดงานนี้…', 'Close this worktree…'), (page, _) => closeJob(page, store, row), isDanger: true),
@@ -515,7 +530,7 @@ String _stirs(String why) {
 }
 
 /// Does it, and says [waits] meanwhile, and what went wrong. What comes back: why the Mac asks first.
-Future<String?> _try(Say say, String? waits, Future<void> Function() deed) async {
+Future<String?> _try(Say say, String? waits, Future<void> Function() deed, {ServerKind kind = ServerKind.one}) async {
   if (waits != null) say(waits);
   try {
     await deed();
@@ -525,7 +540,7 @@ Future<String?> _try(Say say, String? waits, Future<void> Function() deed) async
       say(null);
       return e.message.substring(_mark.length);
     }
-    say(connectWords(e));
+    say(connectWords(e, kind));
   }
   return null;
 }

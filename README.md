@@ -21,6 +21,18 @@ needs it there. It has no ssh and no server of its own. It asks the **Oracle One
 
 The key goes into the keychain or keystore of the device and nowhere else, and it is never sent: every request carries a seal made with it.
 
+## Or to purrclaws, and back
+
+The app also talks to a [purrclaws](https://github.com/laris-co/purrclaws) server, which needs no Mac. Settings, **Add a Mac or purrclaws**, then pick
+purrclaws and paste the link of `purrbot pair`, or only the address when you own the tailnet. With two or more connected, a row over the chats goes
+from one to the other with one press. Drafts stay with the server they were written for.
+
+There you see the cats of its teams: chats, answers as they are written, their questions, files up to 20 MB, new chats, pins. What only herdr on a Mac
+has is not offered: worktrees, rooms, missions, canvases, waking and sleeping. Group rooms and tasks of purrclaws are not in this app yet.
+
+Other than with a Mac, the key of purrclaws **is** sent, over https, with every request: that is how its server knows a device. Its link is the key of
+the admin, one for all devices.
+
 Or let an AI do it with you: [docs/setup.md](docs/setup.md) has a page of words to paste ([ภาษาไทย](docs/setup.th.md)).
 
 ## Build
@@ -62,6 +74,7 @@ DOOR=http://127.0.0.1:47993 flutter test test/door/live_check.dart   # against t
 | folder | what |
 |---|---|
 | `lib/door` | the door in plain Dart: seal, wire, the live line, who is there. No Flutter |
+| `lib/purr` | purrclaws behind the same door: its answers told in the words of Oracle One |
 | `lib/state` | rows, chats, bubbles and questions out of what the door tells |
 | `lib/ui` | the screens |
 | `lib/desk` | Oracle Desk: everybody on one page. `flutter run -t lib/main_desk.dart`; `tool/as-desk.sh` gives it a name, an id and an icon of its own |
