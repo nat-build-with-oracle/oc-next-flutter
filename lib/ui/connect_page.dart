@@ -8,6 +8,7 @@ import '../door/wire.dart';
 import '../state/pairing.dart';
 import '../words.dart';
 import 'arrows.dart';
+import 'privacy_page.dart';
 import 'scan_page.dart';
 
 /// Why it did not work, in words a person can do something with.
@@ -279,6 +280,12 @@ class _ConnectPageState extends State<ConnectPage> {
                             'In Oracle One on the Mac open Settings > iPad, and paste the link here',
                           ),
                   ]),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () => PrivacyPage.open(context),
+                    style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: c.onSurfaceVariant),
+                    child: Text(PrivacyPage.title),
+                  ),
                 ],
               ),
             ),

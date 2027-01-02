@@ -66,5 +66,12 @@ void main() {
       await shoot('${6 + i}-${page.split(' ').last.toLowerCase()}');
       await back();
     }
+    // (not for the store: to see them on a real Android)
+    await t.tap(find.byTooltip('Settings').first);
+    await shoot('9-settings');
+    await t.ensureVisible(find.text('Privacy policy'));
+    await settle();
+    await t.tap(find.text('Privacy policy'));
+    await shoot('9-privacy');
   });
 }
