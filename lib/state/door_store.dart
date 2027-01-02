@@ -688,6 +688,10 @@ class DoorStore extends ChangeNotifier implements Store {
     }
   }
 
+  /// Whoever still waits for something of a store that was left hears nothing more, and ends by its own clock.
+  @override
+  void addListener(VoidCallback listener) => _isGone ? null : super.addListener(listener);
+
   @override
   void dispose() {
     _isGone = true;

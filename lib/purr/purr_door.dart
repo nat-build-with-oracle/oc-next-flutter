@@ -926,10 +926,14 @@ class PurrDoor implements Door {
   Future<Object?> ask(String path, {Map<String, String> query = const {}, Object? body, int wait = 30}) async {
     switch ((path, body)) {
       case ('/one/folders', _):
+        // (asked for before the first list was here: an empty answer would say that there is nobody)
+        if (_spaces.isEmpty) await _loadSpaces();
         return [
           for (final c in _cats) {'path': c.cwd, 'name': c.name, 'account': c.space, 'place': c.place},
         ];
       case ('/one/open', {'folder': final String folder, 'account': final String space}):
+        // (nobody would hear of it)
+        if (_told == null || _out == null) throw DoorTrouble.noConnection;
         final cat = _cats.where((c) => c.cwd == folder && c.space == space).firstOrNull ?? _Cat(space: _others, place: _machine, cwd: folder);
         // one that is still empty will do
         final empty = [

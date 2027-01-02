@@ -35,7 +35,10 @@ void main() {
   Future<DoorStore> store([String line = 'All done.']) async {
     final s = DoorStore(door: door(), keep: keep, firstWait: const Duration(milliseconds: 40), tooSoon: Duration.zero);
     stores.add(s);
-    await until(() => s.link.state == LinkState.online && s.row('s1')?.line == line, 'the list "$line"').catchError((Object e) => throw StateError('$e: ${s.link.state} ${s.row('s1')?.line}'));
+    await until(
+      () => s.link.state == LinkState.online && s.row('s1')?.line == line,
+      'the list "$line"',
+    ).catchError((Object e) => throw StateError('$e: ${s.link.state} ${s.row('s1')?.line}'));
     return s;
   }
 
@@ -182,5 +185,17 @@ void main() {
     await until(() => keep.all['purr']?.contains('"pins":["s1"]') ?? false, 'it is kept');
     final again = await store();
     await until(() => again.row('s1')!.isPinned, 'the pin');
+  });
+
+  test('a new chat before the first list: the cats are fetched, and without a line it says so at once', () async {
+    final d = door();
+    expect(await d.ask('/one/folders'), hasLength(2));
+    await expectLater(d.ask('/one/open', body: {'folder': '/home/purr/team/mali', 'account': 'garden'}), trouble(TroubleKind.noConnection));
+    d.close();
+  });
+
+  test('whoever still waits for a store that was left does no harm', () async {
+    final s = DoorStore(door: door(), keep: keep)..dispose();
+    await untilNews(s, () => false, const Duration(milliseconds: 20));
   });
 }

@@ -11,7 +11,7 @@ import '../state/store.dart';
 import '../ui/chat_row.dart' show chatMenu, letSleep, rowLine, showDeeds, wakeUp;
 import '../ui/face.dart';
 import '../ui/details_panel.dart';
-import '../ui/home.dart' show ChatGone, Home, Settings, Ways;
+import '../ui/home.dart' show ChatGone, Home, ServerChips, Settings, Ways;
 import '../ui/list_page.dart' show pagesOf;
 import '../ui/new_session.dart' show startSession;
 import '../ui/parts.dart';
@@ -160,16 +160,47 @@ class _DeskPageState extends State<DeskPage> {
   Widget _page(BuildContext context) {
     final t = T.of(context);
     if (!_store.isListed) {
-      return _store.link.state == LinkState.offline
-          ? Nothing(
-              Icons.cloud_off_outlined,
-              _store.kind == ServerKind.purr ? L('ต่อกับ purrclaws ไม่ได้', 'purrclaws does not answer') : L('ต่อกับ Mac ไม่ได้', 'The Mac does not answer'),
-              _store.kind == ServerKind.purr
-                  ? L('เปิด purrclaws และ Tailscale ทั้งสองเครื่อง', 'Start purrclaws, and Tailscale on both.')
-                  : L('เปิด Oracle One บน Mac และ Tailscale ทั้งสองเครื่อง', 'Open Oracle One on the Mac, and Tailscale on both.'),
-              button: Pill(L('ลองอีกครั้ง', 'Try again'), _store.refresh),
-            )
-          : const SkeletonRows();
+      final isOff = _store.link.state == LinkState.offline, isStranger = _store.link.trouble?.kind == TroubleKind.unpaired;
+      final isPurr = _store.kind == ServerKind.purr;
+      // (also here one gets to the settings, and to another server)
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+            child: Row(
+              children: [
+                Expanded(child: ServerChips.of(widget.one) ?? const SizedBox()),
+                RoundButton(Icons.settings_outlined, L('ตั้งค่า', 'Settings'), _settings),
+              ],
+            ),
+          ),
+          Expanded(
+            child: !isOff
+                ? const SkeletonRows()
+                : SingleChildScrollView(
+                    child: isStranger
+                        ? Nothing(
+                            Icons.qr_code_scanner,
+                            L('ปลายทางไม่รู้จักเครื่องนี้แล้ว', 'It does not know this device any more'),
+                            L('จับคู่ใหม่ หรือสลับไปอีกเครื่อง', 'Pair it again, or switch to another one.'),
+                            button: switch (widget.one.onPairAgain) {
+                              final again? => Pill(L('จับคู่ใหม่', 'Pair again'), again),
+                              _ => null,
+                            },
+                          )
+                        : Nothing(
+                            Icons.cloud_off_outlined,
+                            isPurr ? L('ต่อกับ purrclaws ไม่ได้', 'purrclaws does not answer') : L('ต่อกับ Mac ไม่ได้', 'The Mac does not answer'),
+                            isPurr
+                                ? L('เปิด purrclaws และ Tailscale ทั้งสองเครื่อง', 'Start purrclaws, and Tailscale on both.')
+                                : L('เปิด Oracle One บน Mac และ Tailscale ทั้งสองเครื่อง', 'Open Oracle One on the Mac, and Tailscale on both.'),
+                            button: Pill(L('ลองอีกครั้ง', 'Try again'), _store.refresh),
+                          ),
+                  ),
+          ),
+        ],
+      );
     }
     final rows = deskRows(_store.listing(jobs: true)), groups = deskGroups(rows, _store.hosts, _by);
     final busy = rows.where((r) => doingOf(r).index <= Doing.works.index).toList(), logins = deskLogins(rows), next = deskUnread(rows, _store.open);
@@ -643,7 +674,7 @@ class _Box extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = T.of(context), r = row, d = doingOf(r), sleeps = r.body.pane.isEmpty;
     // (as in its menu: the others cannot sleep, and nobody is put to sleep in the middle of something by a slip of the finger)
-    final canTurn = r.body.agent == 'claude' && !r.isSilent && (d == Doing.free || d == Doing.asleep);
+    final canTurn = store.kind == ServerKind.one && r.body.agent == 'claude' && !r.isSilent && (d == Doing.free || d == Doing.asleep);
     final who = Press(
       onTap: onPress,
       onMenu: (at) => chatMenu(context, store, r, at),

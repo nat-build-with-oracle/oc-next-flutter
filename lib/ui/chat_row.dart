@@ -417,7 +417,7 @@ List<List<Deed>> deedsOf(Store store, ChatRow row) {
           ? deed(Icons.push_pin_outlined, L('เลิกปักหมุด', 'Unpin'), (_, say) => _try(say, null, () => store.pin(row.id, false)))
           : deed(Icons.push_pin, L('ปักหมุดไว้บนสุด', 'Pin to the top'), (_, say) => _try(say, null, () => store.pin(row.id, true))),
       // the others cannot sleep, and a computer that does not answer can do neither
-      if (b.agent == 'claude' && !row.isSilent)
+      if (store.kind == ServerKind.one && b.agent == 'claude' && !row.isSilent)
         // (not by its state: one whose last answer failed says that, also while it sleeps)
         b.pane.isEmpty
             ? deed(Icons.light_mode_outlined, L('ปลุก', 'Wake'), (page, say) => wakeUp(page, store, row, say: say))

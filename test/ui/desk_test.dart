@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oc_next/desk/desk_page.dart';
 import 'package:oc_next/desk/groups.dart';
+import 'package:oc_next/door/door.dart';
 import 'package:oc_next/door/trouble.dart';
 import 'package:oc_next/state/model.dart';
+import 'package:oc_next/ui/chat_row.dart' show deedsOf;
 import 'package:oc_next/ui/home.dart';
 import 'package:oc_next/ui/rooms_page.dart';
 import 'package:oc_next/ui/theme.dart';
@@ -251,5 +253,32 @@ void main() {
         expect(t.takeException(), isNull, reason: '$l $width $words');
       }
     }
+  });
+
+  testWidgets('without a list there is still a way to the settings, and to pair again', (t) async {
+    var again = 0;
+    final s = FakeStore.empty()..link = const Link(LinkState.offline, DoorTrouble(TroubleKind.noConnection));
+    await show(t, s, 400, height: 700, onPairAgain: () => again++);
+    expect(find.text('The Mac does not answer'), findsOneWidget);
+    await t.tap(find.byTooltip('Settings'));
+    await t.pumpAndSettle();
+    expect(find.byType(Settings), findsOneWidget);
+    await t.tap(find.byTooltip('Close'));
+    await t.pumpAndSettle();
+    s.change(() => s.link = const Link(LinkState.offline, DoorTrouble(TroubleKind.unpaired)));
+    await t.pump();
+    await t.tap(find.text('Pair again'));
+    expect(again, 1);
+  });
+
+  testWidgets('nobody of purrclaws is offered to sleep', (t) async {
+    final mac = FakeStore();
+    await show(t, mac, 1200);
+    final row = mac.rows.firstWhere((r) => r.body.agent == 'claude' && r.body.pane.isNotEmpty && !r.isSilent);
+    List<String> words() => [for (final g in deedsOf(mac, row)) ...g.map((d) => d.words)];
+    expect(words(), contains('Let it sleep'));
+    mac.kind = ServerKind.purr;
+    expect(words(), isNot(contains('Let it sleep')));
+    expect(words(), contains('New chat'));
   });
 }
