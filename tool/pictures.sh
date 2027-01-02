@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 B="$ANDROID_HOME/cmdline-tools/latest/bin" I="system-images;android-35;google_apis;x86_64"
-yes | "$B/sdkmanager" --install "$I" emulator platform-tools > /dev/null
+{ yes || true; } | "$B/sdkmanager" --install "$I" emulator platform-tools > /dev/null
 echo no | "$B/avdmanager" create avd -n pictures -k "$I" -d pixel_6 --force
 "$ANDROID_HOME/emulator/emulator" -avd pictures -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
 A="$ANDROID_HOME/platform-tools/adb"
