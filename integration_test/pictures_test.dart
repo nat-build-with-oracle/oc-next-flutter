@@ -57,5 +57,14 @@ void main() {
     await open('rm -r build', '4-approval');
     await back();
     await open('Running the tests', '5-work');
+    await back();
+    if (_kind != 'phone') return;
+    for (final (i, page) in ['Missions', 'Rooms', 'Your canvas'].indexed) {
+      await t.tap(find.byTooltip('More').first);
+      await settle();
+      await t.tap(find.text(page).last);
+      await shoot('${6 + i}-${page.split(' ').last.toLowerCase()}');
+      await back();
+    }
   });
 }
