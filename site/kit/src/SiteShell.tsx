@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import type { Menu } from './menu'
+import { Panel } from './Panel'
 import type { Lang } from './words'
 
-export type ShellProps = { lang: Lang; menu: Menu; icon: string; other: { to: string; words: string }; labels: { menu: string; skip: string; dark: string; main: string; foot: string }; foot: ReactNode; children: ReactNode }
+export type ShellProps = { lang: Lang; menu: Menu; icon: string; other: { to: string; words: string }; labels: { menu: string; skip: string; dark: string; main: string; foot: string; all: string; soon: string }; foot: ReactNode; children: ReactNode }
 
 /** The frame around every page. A page fills the middle and never draws a head or a menu of its own. */
 export function SiteShell({ lang, menu, icon, other, labels, foot, children }: ShellProps) {
@@ -13,7 +14,7 @@ export function SiteShell({ lang, menu, icon, other, labels, foot, children }: S
       <header data-theme="one-light" className="bar sticky top-0 z-40 text-base-content">
         <div className="wrap flex h-16 items-center gap-2">
           <a href={menu.home.to} className="mr-auto flex display-font min-h-11 items-center gap-3 text-base whitespace-nowrap sm:text-lg"><img src={icon} width={32} height={32} alt="" />{menu.home.words[lang]}</a>
-          <nav aria-label={labels.main} className="hidden min-[75rem]:block"><ul className="flex">{links('btn btn-ghost whitespace-nowrap')}</ul></nav>
+          <nav aria-label={labels.main} className="hidden min-[75rem]:block"><ul className="flex">{menu.items.map(m => <li key={m.to}>{m.panel ? <Panel item={m} lang={lang} all={labels.all} soon={labels.soon} /> : <a className="btn btn-ghost whitespace-nowrap" href={m.to}>{m.words[lang]}</a>}</li>)}</ul></nav>
           <a href={other.to} hrefLang={lang === 'en' ? 'th' : 'en'} className="btn btn-ghost px-2 sm:px-3">{other.words}</a>
           <a href={menu.source.to} className="btn btn-neutral hidden sm:inline-flex">{menu.source.words[lang]}</a>
           <details className="dropdown dropdown-end min-[75rem]:hidden">

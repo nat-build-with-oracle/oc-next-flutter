@@ -1,5 +1,5 @@
 export { both, type Both, type Lang } from './words'
-export type { Menu, MenuItem } from './menu'
+export type { Menu, MenuItem, PanelGroup } from './menu'
 export { SiteShell, type ShellProps } from './SiteShell'
 export { Section } from './Section'
 export { Pointed, type Point } from './Pointed'
