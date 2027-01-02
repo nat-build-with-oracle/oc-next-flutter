@@ -20,6 +20,10 @@ iPhone and iPad: build it from the source, Apple allows no other way without a s
 
 You need a Mac with Oracle One and Tailscale on both devices. What you write there goes to your real oracles.
 
+New since v27.1.2-alpha.1243:
+
+- **Look around without a Mac**: a button on the first page of Oracle One Flutter opens the app with made-up oracles. Nothing in it is real, and nothing is sent anywhere. "Connect a Mac" leads back.
+
 New since v27.1.2-alpha.650:
 
 - **Televisions with Android TV or Google TV**: both apps stand among the apps of the television, and everything is reached with the arrows of the remote control. Tried on an emulator, not yet on a real television. Fire TV was not tried.

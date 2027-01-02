@@ -3,9 +3,9 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as kit from '@oracle-one/kit'
-import { html, setupHtml } from '../build'
+import { html, privacyHtml, setupHtml } from '../build'
 import { fileOf, macFile, macLink } from '../files'
-import { macApp, menu, sealLines, words } from '../content'
+import { macApp, menu, privacy, sealLines, words } from '../content'
 
 const pages = { en: html('en'), th: html('th') }
 
@@ -14,7 +14,7 @@ test('the kit gives what a page needs', () => {
 })
 
 test('one small script of our own, and nothing that is fetched from elsewhere', () => {
-  for (const p of [...Object.values(pages), setupHtml('en'), setupHtml('th')]) {
+  for (const p of [...Object.values(pages), setupHtml('en'), setupHtml('th'), privacyHtml('en'), privacyHtml('th')]) {
     expect(p.match(/<script/g)).toHaveLength(1)
     expect(/<script>([^<]*)<\/script>/.exec(p)![1]!.length).toBeLessThan(600)
     expect([...p.matchAll(/(?:src|href)="(\/[^"]*)"/g)].map(m => m[1])).toEqual([])
@@ -146,7 +146,7 @@ test('whoever presses Download meets the files before the picture of Desk', () =
 test('the menu of systems promises nothing: what it shows as ready has a file, the rest says that it is being made', () => {
   const ends: Record<string, string> = { '#get-mac': 'macos-arm64.zip', '#get-windows': 'windows-x64.zip', '#get-linux': 'linux-x64.tar.gz', '#get-android': 'android.apk' }
   const items = menu.items.flatMap(m => m.panel ?? []).flatMap(g => g.items)
-  expect(items.filter(i => !i.soon).map(i => i.to).sort()).toEqual(Object.keys(ends).sort())
+  expect([...new Set(items.filter(i => !i.soon).map(i => i.to))].sort()).toEqual(Object.keys(ends).sort())
   for (const l of ['en', 'th'] as const) {
     const p = html(l, '', 'site.css', { tag: 'v1', files: Object.values(ends).map(e => `OracleOneFlutter-v1-${e}`) })
     for (const i of items) if (i.to.startsWith('#')) {
@@ -157,4 +157,17 @@ test('the menu of systems promises nothing: what it shows as ready has a file, t
     expect(p.split(`<small>${l === 'th' ? 'กำลังทำ' : 'in the making'}</small>`).length - 1).toBe(items.filter(i => i.soon).length)
     for (const i of items) expect(setupHtml(l)).toContain(`href="${i.to.startsWith('#') ? '../' : ''}${i.to}"`)
   }
+})
+
+test('the page on privacy says all of it in both languages, and every permission of the app stands there', async () => {
+  for (const l of ['en', 'th'] as const) {
+    const p = privacyHtml(l)
+    expect(p.match(/<h2/g)!.length).toBeGreaterThanOrEqual(privacy.length)
+    for (const x of privacy) expect(p).toContain(x.head[l])
+    expect(p).toContain('https://developers.google.com/ml-kit/android-data-disclosure')
+    expect(pages[l]).toContain('href="./privacy/"')
+  }
+  // a new permission needs words there first
+  const manifest = await Bun.file(join(import.meta.dir, '../../../android/app/src/main/AndroidManifest.xml')).text()
+  expect([...manifest.matchAll(/uses-permission android:name="android\.permission\.(\w+)"/g)].map(m => m[1])).toEqual(['INTERNET', 'CAMERA'])
 })

@@ -1,0 +1,25 @@
+Your coding agents keep working on your computers. Oracle One Flutter is the window to them: see who works, who is done and who waits for you, and answer from your phone or tablet.
+
+YOU NEED A MAC
+This app is a companion. It needs a Mac with Apple silicon and macOS 26 or later that runs Oracle One, and Tailscale on both devices. No Mac at hand? Press "Look around without a Mac" and try everything with made-up oracles.
+
+WHAT IT DOES
+• One list for all your Claude Code sessions, on every computer: who waits for you stands on top.
+• Read along in the chat: answers, tables, code, and each step on the way.
+• Answer a question or allow a command with one touch.
+• Write a message, and send pictures and files along.
+• Wake a session, let it sleep, or open a new one.
+• Missions with their steps, rooms for several agents side by side, and a canvas for drafts.
+• English and Thai, light and dark.
+
+MADE FOR BAD CONNECTIONS
+When the line breaks while you send, the app does not send twice behind your back. It tells you that the message may not have arrived, and you decide.
+
+YOUR KEY STAYS WITH YOU
+Scan the code on your Mac once. The key lies in the keystore of your device, and is never sent with a message: each request only carries a seal made with it. The app talks to your own Mac over https. We run no server, there is no account, and there are no ads.
+
+OPEN SOURCE
+The whole app is open, under the MIT licence:
+https://github.com/nat-build-with-oracle/oc-next-flutter
+
+An "oracle" is what we call an agent with a name and a memory of its own. This app is an independent project. It is not made or endorsed by Anthropic, Apple, Google, Tailscale or Oracle Corporation.

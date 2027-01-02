@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'demo/demo_store.dart';
 import 'desk/desk_page.dart';
 import 'door/door_client.dart';
 import 'state/door_store.dart';
 import 'state/keep.dart';
 import 'state/pairing.dart';
+import 'state/store.dart';
 import 'ui/chat_page.dart';
 import 'ui/connect_page.dart';
 import 'ui/home.dart';
@@ -39,6 +41,9 @@ class OneApp extends StatefulWidget {
 
 class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   DoorStore? _store;
+
+  /// made-up oracles, while somebody looks around without a Mac
+  DemoStore? _demo;
   LentKeep? _lent;
   bool _isReady = false;
 
@@ -69,6 +74,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _store?.dispose();
+    _demo?.dispose();
     _look.dispose();
     super.dispose();
   }
@@ -169,6 +175,15 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
     _store = _lent = null;
   }
 
+  void _lookAround() => setState(() => _demo = DemoStore());
+
+  void _leaveDemo() {
+    final d = _demo;
+    setState(() => _demo = null);
+    // (its screens let go of it first)
+    WidgetsBinding.instance.addPostFrameCallback((_) => d?.dispose());
+  }
+
   /// The Mac has another key now. What was written here stays for it, and so does the old key: there is a way back without a new one.
   void _pairAgain() => setState(_close);
 
@@ -213,7 +228,8 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final store = _store;
+    final demo = _demo;
+    final Store? store = demo ?? _store;
     return MaterialApp(
       title: appName,
       debugShowCheckedModeBanner: false,
@@ -249,12 +265,13 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
                       _ => null,
                     },
                     onForget: _isStuck ? _forget : null,
+                    onLookAround: _mac == null ? _lookAround : null,
                   )
           : _inside(
               Home(
                 store: store,
-                onDisconnect: _leave,
-                onPairAgain: _pairAgain,
+                onDisconnect: demo == null ? _leave : _leaveDemo,
+                onPairAgain: demo == null ? _pairAgain : null,
                 look: _look,
                 language: _lang,
                 theme: _theme,
@@ -285,5 +302,41 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
     );
   }
 
-  Widget _inside(Home one) => widget.isDesk ? DeskPage(one: one) : one;
+  Widget _inside(Home one) {
+    final Widget page = widget.isDesk ? DeskPage(one: one) : one;
+    return _demo == null ? page : _Example(onEnd: _leaveDemo, child: page);
+  }
+}
+
+/// Over everything while the oracles are made up: nobody may take them for real ones.
+class _Example extends StatelessWidget {
+  const _Example({required this.onEnd, required this.child});
+  final VoidCallback onEnd;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context), c = t.colorScheme;
+    return Column(
+      children: [
+        Material(
+          color: c.surfaceContainerHigh,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text(L('ตัวอย่าง ไม่มีอะไรเป็นของจริง', 'An example: nothing here is real'), style: t.textTheme.bodyMedium)),
+                  TextButton(onPressed: onEnd, child: Text(L('ต่อกับ Mac', 'Connect a Mac'))),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+        ),
+      ],
+    );
+  }
 }

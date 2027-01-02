@@ -1,0 +1,25 @@
+name: pictures
+# The pictures for the store, of the made-up oracles, on a real Android in an emulator. By hand, or by a push to the branch "pictures".
+on:
+  workflow_dispatch:
+  push:
+    branches: [pictures]
+permissions: { contents: read }
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git clone --quiet --depth 1 --branch 3.41.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17' }
+      - run: flutter pub get && flutter build apk --debug --target-platform android-x64 --target=integration_test/pictures_test.dart
+      - run: tool/pictures.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: pictures, path: pictures, if-no-files-found: error, retention-days: 7 }
