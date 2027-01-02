@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/page.yml']
+    paths: ['site/**', 'docs/setup*.md', '.github/workflows/page.yml']
   # a new release has new files, and the buttons lead to them
   workflow_run: { workflows: [release], types: [completed] }
 permissions: { contents: read, pages: write, id-token: write }

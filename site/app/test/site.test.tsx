@@ -3,9 +3,9 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as kit from '@oracle-one/kit'
-import { html } from '../build'
-import { fileOf } from '../files'
-import { menu, sealLines, words } from '../content'
+import { html, setupHtml } from '../build'
+import { fileOf, macFile, macLink } from '../files'
+import { macApp, menu, sealLines, words } from '../content'
 
 const pages = { en: html('en'), th: html('th') }
 
@@ -13,9 +13,10 @@ test('the kit gives what a page needs', () => {
   expect(Object.keys(kit).sort()).toEqual(['Code', 'Drop', 'Face', 'Friends', 'Pick', 'Pointed', 'Section', 'ShareCard', 'Shot', 'SiteShell', 'Steps', 'Travel', 'both', 'colorOf'])
 })
 
-test('no script, and nothing that is fetched from elsewhere', () => {
-  for (const p of Object.values(pages)) {
-    expect(p).not.toContain('<script')
+test('one small script of our own, and nothing that is fetched from elsewhere', () => {
+  for (const p of [...Object.values(pages), setupHtml('en'), setupHtml('th')]) {
+    expect(p.match(/<script/g)).toHaveLength(1)
+    expect(/<script>([^<]*)<\/script>/.exec(p)![1]!.length).toBeLessThan(600)
     expect([...p.matchAll(/(?:src|href)="(\/[^"]*)"/g)].map(m => m[1])).toEqual([])
     expect([...p.matchAll(/(?:src|rel="stylesheet" href)="(https?:[^"]*)"/g)].map(m => m[1])).toEqual([])
   }
@@ -99,5 +100,30 @@ test('what one needs is said before the first download', () => {
     const need = p.indexOf('macOS 26')
     expect(need).toBeGreaterThan(0)
     expect(need).toBeLessThan(p.indexOf('id="travel"'))
+  }
+})
+
+test('the app for the Mac: straight to its file, or to the list when there is none', () => {
+  expect(macLink({ tag: 'v2', files: [macFile] })).toBe(`${macApp}/download/v2/${macFile}`)
+  expect([macLink(null), macLink({ tag: 'v2', files: ['Oracle-Desk-mac-arm64.zip'] })]).toEqual([macApp, macApp])
+  for (const l of ['en', 'th'] as const) expect(html(l, '', 'site.css', null, macLink({ tag: 'v2', files: [macFile] }))).toContain(`href="${macApp}/download/v2/${macFile}"`)
+})
+
+test('the five steps name all that is needed, in the order in which it works', () => {
+  for (const p of Object.values(pages)) {
+    const steps = /<ol class="steps-line">([\s\S]*?)<\/ol>/.exec(p)![1]!, at = ['https://herdr.dev', 'herdr integration install claude', 'https://tailscale.com/download', macApp, 'Open Anyway', 'Settings &gt; iPad', 'href="#download"'].map(x => steps.indexOf(x))
+    expect(at).not.toContain(-1)
+    expect(at).toEqual([...at].sort((a, b) => a - b))
+    expect(steps.match(/<li>/g)).toHaveLength(5)
+  }
+})
+
+test('the page for an AI has the whole box of the guide, and its ways lead back', async () => {
+  for (const [l, file] of [['en', 'setup.md'], ['th', 'setup.th.md']] as const) {
+    const p = setupHtml(l), guide = await Bun.file(join(import.meta.dir, '../../../docs', file)).text()
+    const box = /<pre[^>]*>([\s\S]*?)<\/pre>/.exec(p)![1]!.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
+    expect(guide).toContain('```text\n' + box + '\n```')
+    for (const m of menu.items) expect(p).toContain(`href="../${m.to}"`)
+    expect(pages[l]).toContain('href="./setup/"')
   }
 })

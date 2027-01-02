@@ -2,8 +2,6 @@ import { both, type Menu } from '@oracle-one/kit'
 
 export const repo = 'https://github.com/nat-build-with-oracle/oc-next-flutter'
 export const releases = `${repo}/releases`
-/** a page of words for an AI, which then sets it up with the person */
-export const setup = both(`${repo}/blob/main/docs/setup.md`, `${repo}/blob/main/docs/setup.th.md`)
 export const macApp = 'https://github.com/nat-build-with-oracle/oc-next/releases'
 
 export const menu: Menu = {
@@ -34,7 +32,8 @@ export const words = {
     'Claude Code และ Codex ทำงานอยู่บนคอมของคุณ Oracle One Flutter ให้คุณตามอ่าน ตอบ และสั่งงานได้จากเครื่องที่อยู่ในมือ',
   ),
   start: both('Download', 'ดาวน์โหลด'),
-  need: both('You need a Mac with Apple silicon and macOS 26 or later, with Oracle One and Tailscale on it.', 'ต้องมี Mac ชิป Apple, macOS 26 ขึ้นไป ที่ลง Oracle One และ Tailscale ไว้'),
+  need: both('You need a Mac with Apple silicon and macOS 26 or later, with Oracle One, herdr and Tailscale on it.', 'ต้องมี Mac ชิป Apple, macOS 26 ขึ้นไป ที่ลง Oracle One, herdr และ Tailscale ไว้'),
+  noPhone: both('No file for iPhone and iPad yet: build it yourself.', 'iPhone และ iPad ยังไม่มีไฟล์ให้โหลด ต้อง build เอง'),
   how: both('How to connect', 'ดูวิธีต่อ'),
   heroAlt: both('Oracle One Flutter on a Mac: the list of oracles beside an open chat with River', 'Oracle One Flutter บน Mac: รายชื่อ oracle อยู่ข้างแชตที่เปิดกับ River'),
   heroPhoneAlt: both('The same list on an iPhone', 'รายชื่อเดียวกันบน iPhone'),
@@ -58,14 +57,21 @@ export const words = {
   ),
   devices: both('One code, six screens', 'โค้ดชุดเดียว หกจอ'),
   devicesLead: both('Written once in Flutter. Real pictures of the app, taken with made-up oracles.', 'เขียนครั้งเดียวด้วย Flutter รูปทั้งหมดถ่ายจากแอปจริง ใช้ oracle สมมติ'),
-  connect: both('Three steps, once', 'สามขั้น ทำครั้งเดียว'),
-  connectLead: both('This app is a client. It needs a Mac with Apple silicon and macOS 26 or later that runs the original Oracle One, and Tailscale on both devices.', 'แอปนี้เป็นตัวลูก ต้องมี Mac ชิป Apple, macOS 26 ขึ้นไป ที่ลง Oracle One ตัวหลัก และเปิด Tailscale ทั้งสองเครื่อง'),
+  connect: both('Five steps, once', 'ห้าขั้น ทำครั้งเดียว'),
+  connectLead: both('This app is a client. It needs a Mac with Apple silicon and macOS 26 or later that runs the original Oracle One.', 'แอปนี้เป็นตัวลูก ต้องมี Mac ชิป Apple, macOS 26 ขึ้นไป ที่ลง Oracle One ตัวหลัก'),
   download: both('Try the first files', 'ลองรุ่นแรกได้เลย'),
   downloadLead: both(
     'It is new, and in no store yet. It was tested with made-up oracles on every system, and with a real Mac from Linux and Android so far. What you write goes to your real oracles.',
     'แอปยังใหม่ และยังไม่มีใน store ทดสอบกับ oracle สมมติครบทุกระบบ ส่วน Mac จริงลองต่อจาก Linux และ Android แล้ว ข้อความที่คุณส่งจะไปถึง oracle จริงของคุณ',
   ),
   build: both('How to build it', 'วิธี build'),
+  setup: both('Let an AI set it up', 'ให้ AI ติดตั้งให้'),
+  setupLead: both(
+    'Copy all of this into Claude Code or Codex on the device that shall have the app. It goes with you step by step, and talks in your language.',
+    'คัดลอกทั้งหมดนี้ไปวางใน Claude Code หรือ Codex บนเครื่องที่อยากใช้แอป แล้วมันจะพาทำทีละขั้นเป็นภาษาไทย',
+  ),
+  copy: both('Copy all of it', 'คัดลอกทั้งหมด'),
+  copied: both('Copied', 'คัดลอกแล้ว'),
   foot: both('Oracle One Flutter, by Nat and his oracles. MIT licence.', 'Oracle One Flutter โดย Nat และเหล่า oracle สัญญาอนุญาต MIT'),
 }
 
