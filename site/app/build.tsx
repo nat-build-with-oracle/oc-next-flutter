@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Friends, ShareCard, type Lang } from '@oracle-one/kit'
 import { macApp, words } from './content'
 import { macFile, macLink, newest, type Release } from './files'
-import { Page, SetupPage } from './page'
+import { Page, PrivacyPage, SetupPage } from './page'
 
 const site = join(import.meta.dir, '..'), out = join(site, 'dist')
 /** Where it stands on the net: only for the cards that other sites show. Every link in the page itself is relative. */
@@ -18,7 +18,7 @@ const script = `document.addEventListener('click',e=>{const t=e.target;document.
 
 /** A whole page as HTML. React is at work here, and not at the reader's.
  *  [css]: its name changes with what is in it. Else a browser that was here before puts the old looks on the new page. */
-function whole(lang: Lang, at: '' | 'setup/', title: string, about: string, css: string, body: (root: string) => ReactElement) {
+function whole(lang: Lang, at: '' | 'setup/' | 'privacy/', title: string, about: string, css: string, body: (root: string) => ReactElement) {
   const root = (lang === 'th' ? '../' : './') + (at && '../'), own = (lang === 'th' ? 'th/' : '') + at
   return `<!doctype html>
 <html lang="${lang}">
@@ -52,6 +52,10 @@ export function setupHtml(lang: Lang, version = '', css = 'site.css') {
   return whole(lang, 'setup/', `${words.setup[lang]}: Oracle One Flutter`, words.setupLead[lang], css, root => <SetupPage lang={lang} root={root} version={version} box={box} />)
 }
 
+/** What the app does with what it is told. The stores ask for it, and lead to it. */
+export const privacyHtml = (lang: Lang, version = '', css = 'site.css') =>
+  whole(lang, 'privacy/', `${words.privacy[lang]}: Oracle One Flutter`, words.privacyLead[lang], css, root => <PrivacyPage lang={lang} root={root} version={version} />)
+
 /** The card of a page, to be photographed: `bun run build --cards` puts it beside the pages, and it is not deployed. */
 const card = (lang: Lang) => `<!doctype html><html lang="${lang}" data-theme="one-light"><meta charset="utf-8"><link rel="stylesheet" href="./site.css"><body>${renderToStaticMarkup(
   <ShareCard icon="./img/icon.webp" name="Oracle One Flutter" lines={words.h1[lang].split('|')} note={words.cardNote[lang]} picture={<Friends src="./img/cats.webp" alt="" width={967} height={668} />} />,
@@ -78,6 +82,8 @@ if (import.meta.main) {
   await Bun.write(join(out, 'th/index.html'), html('th', version, named, release, macLink(forMac)))
   await Bun.write(join(out, 'setup/index.html'), setupHtml('en', version, named))
   await Bun.write(join(out, 'th/setup/index.html'), setupHtml('th', version, named))
+  await Bun.write(join(out, 'privacy/index.html'), privacyHtml('en', version, named))
+  await Bun.write(join(out, 'th/privacy/index.html'), privacyHtml('th', version, named))
   if (process.argv.includes('--cards')) for (const l of ['en', 'th'] as const) await Bun.write(join(out, `card-${l}.html`), card(l))
   await Bun.write(join(out, '.nojekyll'), '')
   console.log(`dist: ${(await Bun.file(join(out, 'site.css')).text()).length} letters of CSS, files of ${release?.tag ?? 'no release'}, for the Mac ${forMac?.tag ?? 'no release'}`)

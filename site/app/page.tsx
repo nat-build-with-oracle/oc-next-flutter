@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Code, Drop, Face, Friends, Pick, Pointed, Section, Shot, SiteShell, Steps, Travel, type Both, type Lang, type ShotProps } from '@oracle-one/kit'
-import { making, menu, releases, repo, sealLines, words as w } from './content'
+import { making, menu, privacy, releases, repo, sealLines, words as w } from './content'
 import { fileOf, type Release } from './files'
 
 const sizes = { 'mac-question': [1400, 1383], mac: [1600, 1105], desk: [1600, 1105], iphone: [600, 1304], ipad: [1100, 1595], android: [600, 1333], windows: [1028, 721], linux: [1100, 760], ask: [600, 790], tree: [600, 1000], mission: [600, 1000], new: [600, 1000] } as const
 
 /** What every page has around it. [at]: the way from a page under the first one back to it. */
-function Frame({ lang, root, version, at = '', children }: { lang: Lang; root: string; version: string; at?: '' | 'setup/'; children: ReactNode }) {
+function Frame({ lang, root, version, at = '', children }: { lang: Lang; root: string; version: string; at?: '' | 'setup/' | 'privacy/'; children: ReactNode }) {
   const L = (en: string, th: string) => (lang === 'th' ? th : en), up = at ? '../' : ''
   const ways = { ...menu, home: { ...menu.home, to: up || './' }, items: menu.items.map(m => ({ ...m, to: up + m.to, panel: m.panel?.map(g => ({ ...g, items: g.items.map(i => ({ ...i, to: i.to.startsWith('#') ? up + i.to : i.to })) })) })) }
   return (
@@ -31,6 +31,22 @@ export function SetupPage({ lang, root, version, box }: { lang: Lang; root: stri
         <p className="mt-5 max-w-[56ch] text-lg text-quiet">{w.setupLead[lang]}</p>
         <p className="mt-8"><button type="button" className="btn btn-primary btn-lg" data-copy="#box" data-done={w.copied[lang]} aria-live="polite">{w.copy[lang]}</button></p>
         <pre id="box" className="for-ai mt-6">{box}</pre>
+      </div></section>
+    </Frame>
+  )
+}
+
+export function PrivacyPage({ lang, root, version }: { lang: Lang; root: string; version: string }) {
+  return (
+    <Frame lang={lang} root={root} version={version} at="privacy/">
+      <section className="py-12 md:py-20"><div className="wrap">
+        <h1 className="headline">{w.privacy[lang]}</h1>
+        <p className="mt-5 max-w-[60ch] text-lg text-quiet">{w.privacyLead[lang]}</p>
+        {privacy.map(p => <div key={p.head.en} className="mt-10 max-w-[68ch]">
+          <h2 className="display-font text-2xl">{p.head[lang]}</h2>
+          <p className="mt-3">{p.text[lang]}</p>
+          {p.more && <p className="mt-2"><a className="link" href={p.more.to}>{p.more.words[lang]}</a></p>}
+        </div>)}
       </div></section>
     </Frame>
   )
@@ -161,7 +177,7 @@ export function Page({ lang, root, version, release, mac }: { lang: Lang; root: 
         {fileOf(release, 'Desk', 'android.apk') && <p className="mb-8 max-w-[62ch] text-lg">{L('One Flutter has the chats. Desk Flutter shows everybody on one page: who works and who waits for you. Both can be on one device. Neither is the Oracle One that your Mac needs: ', 'One Flutter ไว้แชต ส่วน Desk Flutter เห็นทุกตัวในหน้าเดียวว่าใครทำอยู่ ใครรอคุณ ลงคู่กันในเครื่องเดียวได้ ทั้งสองไม่ใช่ Oracle One ตัวหลักบน Mac ')}<a className="link" href="#connect">{L('that one comes from step 2', 'ตัวนั้นโหลดจากขั้นที่ 2')}</a></p>}
         <dl className="divide-y divide-base-content/10 rounded-box border border-base-content/10 bg-base-100">
           {([
-            ['Android', 'android.apk', L('Version 7 and later. Open the file on the phone and allow it to be installed.', 'Android 7 ขึ้นไป เปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง')],
+            ['Android', 'android.apk', L('Version 7 and later. Open the file on the phone and allow it to be installed. The same file is for Android TV and Google TV, tried on an emulator so far.', 'Android 7 ขึ้นไป เปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง ไฟล์เดียวกันใช้กับ Android TV และ Google TV ได้ ตอนนี้ลองแค่บน emulator')],
             ['Mac', 'macos-arm64.zip', L('Apple silicon, macOS 12 and later. Apple has not checked it: allow it under System Settings > Privacy & Security.', 'ชิป Apple, macOS 12 ขึ้นไป Apple ยังไม่ได้ตรวจ ต้องกดอนุญาตที่ System Settings > Privacy & Security')],
             ['Windows', 'windows-x64.zip', L('64 bit. Unpack the whole folder first. If SmartScreen asks: More info, then Run anyway.', '64 บิต แตกไฟล์ออกมาทั้งโฟลเดอร์ก่อน ถ้า SmartScreen เตือน กด More info แล้ว Run anyway')],
             ['Linux', 'linux-x64.tar.gz', L('64 bit, with GTK 3, libsecret and a keyring.', '64 บิต ต้องมี GTK 3, libsecret และโปรแกรมเก็บรหัส')],
@@ -181,11 +197,12 @@ export function Page({ lang, root, version, release, mac }: { lang: Lang; root: 
             </div>
           ))}
         </dl>
-        <p className="mt-5 max-w-[62ch] text-quiet">{L('In the making: ', 'กำลังทำ: ')}<a className="link" href={making.web}>{L('the browser', 'รุ่นเปิดในเบราว์เซอร์')}</a>{L(' and ', ' และ ')}<a className="link" href={making.tv}>{L('television', 'รุ่นทีวี')}</a></p>
+        <p className="mt-5 max-w-[62ch] text-quiet">{L('In the making: ', 'กำลังทำ: ')}<a className="link" href={making.web}>{L('the browser', 'รุ่นเปิดในเบราว์เซอร์')}</a>{L(' and ', ' และ ')}<a className="link" href={making.tv}>{L('Fire TV', 'Fire TV')}</a></p>
         <p className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-primary btn-lg" href={releases}>{L('All files on GitHub', 'ไฟล์ทั้งหมดบน GitHub')}</a>
           <a className="btn btn-ghost btn-lg" href="./setup/">{say(w.setup)}</a>
           <a className="btn btn-ghost btn-lg" href={`${repo}#build`}>{say(w.build)}</a>
+          <a className="btn btn-ghost btn-lg" href="./privacy/">{say(w.privacy)}</a>
         </p>
         {fileOf(release, 'Desk', 'android.apk') && <figure className="mt-14 max-w-3xl">{shot('desk-chat', L('Oracle Desk Flutter: who works and who waits, beside the chat with Homekeeper', 'Oracle Desk Flutter: ใครทำอยู่ ใครรอคุณ อยู่ข้างแชตกับ Homekeeper'), { className: 'lifted w-full' })}<figcaption className="mt-3 text-quiet">Desk Flutter</figcaption></figure>}
       </Section>

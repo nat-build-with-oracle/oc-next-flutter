@@ -1,4 +1,4 @@
-import { both, type Menu } from '@oracle-one/kit'
+import { both, type Both, type Menu } from '@oracle-one/kit'
 
 export const repo = 'https://github.com/nat-build-with-oracle/oc-next-flutter'
 export const releases = `${repo}/releases`
@@ -21,7 +21,7 @@ export const menu: Menu = {
         { words: both('Computers', 'คอมพิวเตอร์'), sign: 'computer', items: [{ name: same('Mac'), to: '#get-mac' }, { name: same('Windows'), to: '#get-windows' }, { name: same('Linux'), to: '#get-linux' }] },
         { words: both('Phones and tablets', 'มือถือและแท็บเล็ต'), sign: 'phone', items: [{ name: same('Android'), to: '#get-android' }, { name: both('iPhone and iPad', 'iPhone และ iPad'), to: '#get-iphone', soon: true }] },
         { words: both('Browsers', 'เบราว์เซอร์'), sign: 'browser', items: ['Chrome', 'Edge', 'Firefox', 'Safari'].map(n => ({ name: same(n), to: making.web, soon: true })) },
-        { words: both('Television', 'ทีวี'), sign: 'tv', items: ['Android TV', 'Fire TV'].map(n => ({ name: same(n), to: making.tv, soon: true })) },
+        { words: both('Television', 'ทีวี'), sign: 'tv', items: [{ name: same('Android TV'), to: '#get-android' }, { name: same('Fire TV'), to: making.tv, soon: true }] },
       ],
     },
   ],
@@ -83,8 +83,62 @@ export const words = {
   ),
   copy: both('Copy all of it', 'คัดลอกทั้งหมด'),
   copied: both('Copied', 'คัดลอกแล้ว'),
+  privacy: both('Privacy policy', 'นโยบายความเป็นส่วนตัว'),
+  privacyLead: both(
+    'Oracle One Flutter and Oracle Desk Flutter talk to your own Mac. We run no server for them, and we get nothing of what you write.',
+    'Oracle One Flutter และ Oracle Desk Flutter คุยกับ Mac ของคุณเอง เราไม่มีเซิร์ฟเวอร์ และไม่ได้รับสิ่งที่คุณเขียนเลย',
+  ),
   foot: both('Oracle One Flutter, by Nat and his oracles. MIT licence.', 'Oracle One Flutter โดย Nat และเหล่า oracle สัญญาอนุญาต MIT'),
 }
+
+/** One head and its words, in the order of the page. What stands here has to be true of the app: see the manifest, lib/state and lib/door. */
+export const privacy = [
+  {
+    head: both('What the app keeps on your device', 'แอปเก็บอะไรไว้ในเครื่องคุณ'),
+    text: both(
+      'The address and the key of your Mac, in the keystore of the system. Beside it the list as it was last, your drafts, messages that did not go out yet, and how you set up the app. None of it goes into a backup on Android. "Disconnect" in the settings deletes the key and all of the rest but the look of the app. So does removing the app on Android.',
+      'ที่อยู่และกุญแจของ Mac อยู่ในที่เก็บกุญแจของระบบ นอกจากนั้นมีรายชื่อล่าสุด ข้อความที่ร่างไว้ ข้อความที่ยังไม่ได้ส่ง และการตั้งค่าหน้าตาแอป บน Android ไม่มีอะไรถูกสำรองขึ้นคลาวด์ กด "เลิกเชื่อมต่อ" ในตั้งค่า กุญแจและข้อมูลทั้งหมดจะถูกลบ เหลือแค่การตั้งค่าหน้าตา ลบแอปบน Android ก็ลบทั้งหมด',
+    ),
+  },
+  {
+    head: both('What leaves your device', 'อะไรออกจากเครื่องคุณ'),
+    text: both(
+      'Your messages, answers, and the pictures and files you choose go to your Mac, over https, and nowhere else. What your Mac does with them, and which AI service your oracles use there, is up to how you set up that Mac.',
+      'ข้อความ คำตอบ รูปและไฟล์ที่คุณเลือก ส่งไปที่ Mac ของคุณผ่าน https และไม่ส่งไปที่อื่น หลังจากนั้นขึ้นกับว่าคุณตั้งค่า Mac ไว้อย่างไร และ oracle บนนั้นใช้บริการ AI เจ้าไหน',
+    ),
+  },
+  {
+    head: both('Camera', 'กล้อง'),
+    text: both(
+      'The camera only reads the code that Oracle One shows on your Mac. It is read on your device, and no picture is kept. You can use a link instead of the camera.',
+      'กล้องใช้อ่าน QR ที่ Oracle One แสดงบน Mac เท่านั้น อ่านในเครื่องของคุณ และไม่เก็บภาพไว้ จะใช้ลิงก์แทนกล้องก็ได้',
+    ),
+  },
+  {
+    head: both('What Google gets on Android', 'Google ได้อะไรบน Android'),
+    text: both(
+      'The reader for the code is ML Kit by Google. It sends Google diagnostics: the model of the device and the version of Android, the name and version of the app, an identifier of this installation, and how fast and how often it read. Not the picture, not the code, not your messages.',
+      'ตัวอ่าน QR คือ ML Kit ของ Google มันส่งข้อมูลวินิจฉัยให้ Google ได้แก่ รุ่นเครื่องและรุ่น Android ชื่อและรุ่นของแอป รหัสของการติดตั้งครั้งนี้ และความเร็วกับจำนวนครั้งที่อ่าน ไม่มีภาพ ไม่มีรหัสใน QR และไม่มีข้อความของคุณ',
+    ),
+    more: { to: 'https://developers.google.com/ml-kit/android-data-disclosure', words: both('What ML Kit collects, by Google', 'ML Kit เก็บอะไร โดย Google') },
+  },
+  {
+    head: both('What there is not', 'สิ่งที่ไม่มี'),
+    text: both(
+      'No account with us, no advertising, no analytics of our own, and nothing is sold. "Look around without a Mac" shows made-up oracles: what you write there stays in memory, and is gone when you leave.',
+      'ไม่ต้องสมัครบัญชีกับเรา ไม่มีโฆษณา เราไม่เก็บสถิติการใช้งาน และไม่ขายข้อมูล ส่วน "ลองดูก่อน ไม่ต้องมี Mac" ใช้ oracle สมมติ สิ่งที่คุณพิมพ์อยู่ในหน่วยความจำ และหายไปเมื่อออก',
+    ),
+  },
+  {
+    head: both('Children', 'เด็ก'),
+    text: both('The apps are made for people who work with coding agents, not for children.', 'แอปนี้ทำให้คนที่ทำงานกับ coding agent ไม่ได้ทำสำหรับเด็ก'),
+  },
+  {
+    head: both('Questions', 'มีคำถาม'),
+    text: both('The code is open, so all of this can be checked. Ask in the issues. They are public: write no keys there. Last changed on 2 January 2027.', 'โค้ดเปิดอยู่ ตรวจทุกข้อได้ ถามได้ใน issues ซึ่งเป็นที่สาธารณะ อย่าเขียนกุญแจลงไป แก้ล่าสุดวันที่ 2 มกราคม 2027'),
+    more: { to: `${repo}/issues`, words: both('Issues', 'เปิด issues') },
+  },
+] as { head: Both; text: Both; more?: { to: string; words: Both } }[]
 
 /** lib/door/seal.dart, as it is: a test holds them against the file. */
 export const sealLines = [

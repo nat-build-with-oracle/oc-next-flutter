@@ -51,6 +51,9 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk" | tee certs
           grep -q 'CN=Oracle One' certs
           mv "$apk" "out/OracleOneFlutter-$GITHUB_REF_NAME-android.apk"
+          # for Google Play, which takes no apk: it is kept with this run, and not in the release
+          flutter build appbundle --release
+          mkdir -p play && mv build/app/outputs/bundle/release/app-release.aab "play/OracleOneFlutter-$GITHUB_REF_NAME.aab"
       - name: Linux
         if: matrix.system == 'linux'
         run: |
@@ -85,7 +88,9 @@ jobs:
               export ANDROID_KEYSTORE="$RUNNER_TEMP/release.p12"
               flutter build apk --release -t lib/main_desk.dart
               "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep 'CN=Oracle One'
-              mv build/app/outputs/flutter-apk/app-release.apk "$name-android.apk" ;;
+              mv build/app/outputs/flutter-apk/app-release.apk "$name-android.apk"
+              flutter build appbundle --release -t lib/main_desk.dart
+              mv build/app/outputs/bundle/release/app-release.aab "play/OracleDeskFlutter-$GITHUB_REF_NAME.aab" ;;
             linux)
               rm -r build/linux
               flutter build linux --release -t lib/main_desk.dart
@@ -103,6 +108,9 @@ jobs:
           esac
       - uses: actions/upload-artifact@v7
         with: { name: 'out-${{ matrix.system }}${{ matrix.arch }}', path: out, if-no-files-found: error, retention-days: 3 }
+      - if: matrix.system == 'android'
+        uses: actions/upload-artifact@v7
+        with: { name: play, path: play, if-no-files-found: error, retention-days: 14 }
   publish:
     needs: build
     runs-on: ubuntu-latest

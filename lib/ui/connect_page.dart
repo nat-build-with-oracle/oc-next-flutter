@@ -30,7 +30,7 @@ String connectWords(DoorTrouble t) => switch (t.kind) {
 
 /// The first screen: scan the code that Oracle One shows on the Mac, paste its link, or type the address and the key.
 class ConnectPage extends StatefulWidget {
-  const ConnectPage({super.key, required this.onPaired, this.tries, this.again, this.onBack, this.onForget});
+  const ConnectPage({super.key, required this.onPaired, this.tries, this.again, this.onBack, this.onForget, this.onLookAround});
 
   /// The Mac has answered, and takes the key. Whoever gets it keeps it.
   final Future<void> Function(Pairing) onPaired;
@@ -46,6 +46,9 @@ class ConnectPage extends StatefulWidget {
 
   /// The key of the Mac that was left could not be taken out of this device: it is said here, and this tries it again.
   final VoidCallback? onForget;
+
+  /// made-up oracles instead, for whoever has no Mac at hand
+  final VoidCallback? onLookAround;
 
   @override
   State<ConnectPage> createState() => _ConnectPageState();
@@ -252,6 +255,14 @@ class _ConnectPageState extends State<ConnectPage> {
                     ),
                     child: Text(_isBusy ? L('กำลังต่อ…', 'Connecting…') : L('เชื่อมต่อ', 'Connect')),
                   ),
+                  if (widget.onLookAround case final look?) ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _isBusy ? null : look,
+                      style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                      child: Text(L('ลองดูก่อน ไม่ต้องมี Mac', 'Look around without a Mac')),
+                    ),
+                  ],
                   const SizedBox(height: 28),
                   _Steps([
                     L('เปิด Oracle One บน Mac ของคุณ', 'Open Oracle One on your Mac'),
