@@ -4,6 +4,10 @@ export const repo = 'https://github.com/nat-build-with-oracle/oc-next-flutter'
 export const releases = `${repo}/releases`
 export const macApp = 'https://github.com/nat-build-with-oracle/oc-next/releases'
 
+/** What is being made, and where that can be read. Only what the page offers as a file stands here without [soon]. */
+export const making = { web: 'https://github.com/nat-build-with-oracle/oc-next-flutter/issues/24', tv: 'https://github.com/nat-build-with-oracle/oc-next-flutter/issues/25' }
+const same = (name: string) => both(name, name)
+
 export const menu: Menu = {
   home: { to: './', words: both('Oracle One Flutter', 'Oracle One Flutter') },
   items: [
@@ -12,7 +16,14 @@ export const menu: Menu = {
     { to: '#key', words: both('Your key', 'กุญแจของคุณ') },
     { to: '#devices', words: both('Devices', 'ใช้บนเครื่องไหน') },
     { to: '#connect', words: both('Connect', 'เริ่มใช้') },
-    { to: '#download', words: both('Download', 'ดาวน์โหลด') },
+    {
+      to: '#download', words: both('Download', 'ดาวน์โหลด'), panel: [
+        { words: both('Computers', 'คอมพิวเตอร์'), sign: 'computer', items: [{ name: same('Mac'), to: '#get-mac' }, { name: same('Windows'), to: '#get-windows' }, { name: same('Linux'), to: '#get-linux' }] },
+        { words: both('Phones and tablets', 'มือถือและแท็บเล็ต'), sign: 'phone', items: [{ name: same('Android'), to: '#get-android' }, { name: both('iPhone and iPad', 'iPhone และ iPad'), to: '#get-iphone', soon: true }] },
+        { words: both('Browsers', 'เบราว์เซอร์'), sign: 'browser', items: ['Chrome', 'Edge', 'Firefox', 'Safari'].map(n => ({ name: same(n), to: making.web, soon: true })) },
+        { words: both('Television', 'ทีวี'), sign: 'tv', items: ['Android TV', 'Fire TV'].map(n => ({ name: same(n), to: making.tv, soon: true })) },
+      ],
+    },
   ],
   source: { to: repo, words: both('Source code', 'ซอร์สโค้ด') },
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Code, Drop, Face, Friends, Pick, Pointed, Section, Shot, SiteShell, Steps, Travel, type Both, type Lang, type ShotProps } from '@oracle-one/kit'
-import { menu, releases, repo, sealLines, words as w } from './content'
+import { making, menu, releases, repo, sealLines, words as w } from './content'
 import { fileOf, type Release } from './files'
 
 const sizes = { 'mac-question': [1400, 1383], mac: [1600, 1105], desk: [1600, 1105], iphone: [600, 1304], ipad: [1100, 1595], android: [600, 1333], windows: [1028, 721], linux: [1100, 760], ask: [600, 790], tree: [600, 1000], mission: [600, 1000], new: [600, 1000] } as const
@@ -8,12 +8,12 @@ const sizes = { 'mac-question': [1400, 1383], mac: [1600, 1105], desk: [1600, 11
 /** What every page has around it. [at]: the way from a page under the first one back to it. */
 function Frame({ lang, root, version, at = '', children }: { lang: Lang; root: string; version: string; at?: '' | 'setup/'; children: ReactNode }) {
   const L = (en: string, th: string) => (lang === 'th' ? th : en), up = at ? '../' : ''
-  const ways = { ...menu, home: { ...menu.home, to: up || './' }, items: menu.items.map(m => ({ ...m, to: up + m.to })) }
+  const ways = { ...menu, home: { ...menu.home, to: up || './' }, items: menu.items.map(m => ({ ...m, to: up + m.to, panel: m.panel?.map(g => ({ ...g, items: g.items.map(i => ({ ...i, to: i.to.startsWith('#') ? up + i.to : i.to })) })) })) }
   return (
     <SiteShell
       lang={lang} menu={ways} icon={`${root}img/icon.webp`}
       other={lang === 'en' ? { to: `${root}th/${at}`, words: 'ไทย' } : { to: `${root}${at}`, words: 'English' }}
-      labels={{ menu: L('Menu', 'เมนู'), skip: L('Skip to content', 'ข้ามไปเนื้อหา'), dark: '', main: L('Main', 'เมนูหลัก'), foot: L('Foot of the page', 'ท้ายหน้า') }}
+      labels={{ menu: L('Menu', 'เมนู'), skip: L('Skip to content', 'ข้ามไปเนื้อหา'), dark: '', main: L('Main', 'เมนูหลัก'), foot: L('Foot of the page', 'ท้ายหน้า'), all: L('See every file', 'ดูไฟล์ทั้งหมด'), soon: L('in the making', 'กำลังทำ') }}
       foot={<><p>{w.foot[lang]}</p><p className="mt-2 text-sm">{version}</p></>}
     >{children}</SiteShell>
   )
@@ -164,7 +164,7 @@ export function Page({ lang, root, version, release, mac }: { lang: Lang; root: 
             ['Linux', 'linux-x64.tar.gz', L('64 bit, with GTK 3, libsecret and a keyring.', '64 บิต ต้องมี GTK 3, libsecret และโปรแกรมเก็บรหัส')],
             ['iPhone, iPad', '', L('Build it from the source for now.', 'ตอนนี้ต้อง build จากซอร์สโค้ดเอง')],
           ] as const).map(([name, end, about]) => (
-            <div key={name} className="grid items-center gap-x-8 gap-y-3 px-6 py-5 md:grid-cols-[9rem_1fr_auto]">
+            <div key={name} id={`get-${name.split(/[ ,]/)[0]!.toLowerCase()}`} className="grid scroll-mt-20 items-center gap-x-8 gap-y-3 px-6 py-5 md:grid-cols-[9rem_1fr_auto]">
               <dt className="display-font text-xl">{name}</dt>
               <dd className="max-w-[58ch] text-quiet">{about}</dd>
               <dd className="flex flex-wrap gap-2">{end === '' ? null : (['One', 'Desk'] as const).map(app => {
@@ -175,6 +175,7 @@ export function Page({ lang, root, version, release, mac }: { lang: Lang; root: 
             </div>
           ))}
         </dl>
+        <p className="mt-5 max-w-[62ch] text-quiet">{L('In the making: ', 'กำลังทำ: ')}<a className="link" href={making.web}>{L('the browser', 'รุ่นเปิดในเบราว์เซอร์')}</a>{L(' and ', ' และ ')}<a className="link" href={making.tv}>{L('television', 'รุ่นทีวี')}</a></p>
         <p className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-primary btn-lg" href={releases}>{L('All files on GitHub', 'ไฟล์ทั้งหมดบน GitHub')}</a>
           <a className="btn btn-ghost btn-lg" href="./setup/">{say(w.setup)}</a>

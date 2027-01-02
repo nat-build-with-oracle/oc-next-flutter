@@ -134,3 +134,19 @@ test('whoever presses Download meets the files before the picture of Desk', () =
     expect(p.indexOf('desk-chat.webp')).toBeGreaterThan(p.indexOf('OracleOneFlutter-v1-android.apk'))
   }
 })
+
+test('the menu of systems promises nothing: what it shows as ready has a file, the rest says that it is being made', () => {
+  const ends: Record<string, string> = { '#get-mac': 'macos-arm64.zip', '#get-windows': 'windows-x64.zip', '#get-linux': 'linux-x64.tar.gz', '#get-android': 'android.apk' }
+  const items = menu.items.flatMap(m => m.panel ?? []).flatMap(g => g.items)
+  expect(items.filter(i => !i.soon).map(i => i.to).sort()).toEqual(Object.keys(ends).sort())
+  for (const l of ['en', 'th'] as const) {
+    const p = html(l, '', 'site.css', { tag: 'v1', files: Object.values(ends).map(e => `OracleOneFlutter-v1-${e}`) })
+    for (const i of items) if (i.to.startsWith('#')) {
+      const row = p.split(`id="${i.to.slice(1)}"`)
+      expect(row).toHaveLength(2)
+      if (!i.soon) expect(row[1]!.split('</div>')[0]).toContain(ends[i.to]!)
+    } else expect(i.to).toMatch(/^https:\/\/github\.com\/nat-build-with-oracle\/oc-next-flutter\/issues\/\d+$/)
+    expect(p.split(`<small>${l === 'th' ? 'กำลังทำ' : 'in the making'}</small>`).length - 1).toBe(items.filter(i => i.soon).length)
+    for (const i of items) expect(setupHtml(l)).toContain(`href="${i.to.startsWith('#') ? '../' : ''}${i.to}"`)
+  }
+})

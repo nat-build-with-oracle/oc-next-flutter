@@ -14,7 +14,7 @@ const home = process.env.SITE_URL ?? 'https://nat-build-with-oracle.github.io/oc
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 /** The only script: a menu closes when something in it was chosen (or beside it), and a button copies. Without it everything can still be read. */
-const script = `document.addEventListener('click',e=>{const t=e.target,d=document.querySelector('details.dropdown');if(d.open&&(!d.contains(t)||t.closest('a')))d.open=false;const b=t.closest('[data-copy]');if(!b)return;const p=document.querySelector(b.dataset.copy);navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent=b.dataset.done},()=>getSelection().selectAllChildren(p))})`
+const script = `document.addEventListener('click',e=>{const t=e.target;document.querySelectorAll('details.dropdown[open]').forEach(d=>{if(!d.contains(t)||t.closest('a'))d.open=false});const b=t.closest('[data-copy]');if(!b)return;const p=document.querySelector(b.dataset.copy);navigator.clipboard.writeText(p.textContent).then(()=>{b.textContent=b.dataset.done},()=>getSelection().selectAllChildren(p))})`
 
 /** A whole page as HTML. React is at work here, and not at the reader's.
  *  [css]: its name changes with what is in it. Else a browser that was here before puts the old looks on the new page. */
