@@ -72,8 +72,8 @@ export const words = {
   connectLead: both('This app is a client. It needs a Mac with Apple silicon and macOS 26 or later that runs the original Oracle One.', 'แอปนี้เป็นตัวลูก ต้องมี Mac ชิป Apple, macOS 26 ขึ้นไป ที่ลง Oracle One ตัวหลัก'),
   download: both('Try the first files', 'ลองรุ่นแรกได้เลย'),
   downloadLead: both(
-    'It is new, and in no store yet. It was tested with made-up oracles on every system, and with a real Mac from Linux and Android so far. What you write goes to your real oracles.',
-    'แอปยังใหม่ และยังไม่มีใน store ทดสอบกับ oracle สมมติครบทุกระบบ ส่วน Mac จริงลองต่อจาก Linux และ Android แล้ว ข้อความที่คุณส่งจะไปถึง oracle จริงของคุณ',
+    'It is new. One Flutter is in Google Play, except in Europe; the rest are files. It was tested with made-up oracles on every system, and with a real Mac from Linux and Android so far. What you write goes to your real oracles.',
+    'แอปยังใหม่ One Flutter อยู่ใน Google Play แล้ว ยกเว้นในยุโรป ที่เหลือโหลดเป็นไฟล์ ทดสอบกับ oracle สมมติครบทุกระบบ ส่วน Mac จริงลองต่อจาก Linux และ Android แล้ว ข้อความที่คุณส่งจะไปถึง oracle จริงของคุณ',
   ),
   build: both('How to build it', 'วิธี build'),
   setup: both('Let an AI set it up', 'ให้ AI ติดตั้งให้'),

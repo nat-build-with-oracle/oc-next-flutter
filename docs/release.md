@@ -6,7 +6,7 @@ The first files to try. It is new: it was walked through on simulators and test 
 
 | for | file (`OracleOneFlutter-…` or `OracleDeskFlutter-…`) | first start |
 |---|---|---|
-| Android 7 and later | `…-android.apk` | open it on the phone, and allow your browser or file app to install it |
+| Android 7 and later | [Google Play](https://play.google.com/store/apps/details?id=com.buildwithoracle.ocnext.flutter) (Oracle One Flutter, not in the EEA and the UK), or `…-android.apk` | the file: open it on the phone, and allow your browser or file app to install it. To change between the two, remove the app and connect again |
 | Android TV, Google TV | `…-android.apk`, the same file | bring it over with an app like Send files to TV, then walk with the arrows of the remote control. New: tried on an emulator only |
 | Mac with Apple silicon, macOS 12 and later | `…-macos-arm64.zip` | it is not notarised: open it once, then System Settings > Privacy & Security > Open Anyway |
 | Mac with an Intel processor, macOS 12 and later | `…-macos-intel.zip` | the same |
