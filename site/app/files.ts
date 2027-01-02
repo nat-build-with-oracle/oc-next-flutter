@@ -1,5 +1,8 @@
 import { macApp, releases, repo } from './content'
 
+/** Oracle One Flutter in Google Play. Not offered in the EEA and the UK: see docs/store/countries.md. Desk is not there. */
+export const play = 'https://play.google.com/store/apps/details?id=com.buildwithoracle.ocnext.flutter'
+
 /** The files of the newest release that is out. A tag alone is not enough: while its files are being made, every link to them leads nowhere. */
 export type Release = { tag: string; files: string[] }
 

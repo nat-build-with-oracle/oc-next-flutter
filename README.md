@@ -8,8 +8,8 @@ oracles on all your computers, read live and written to, as in Oracle One on the
 ![Oracle One Flutter on a Mac](docs/pictures/new-mac.jpg)
 
 The list, also as a tree, the chats with their questions and steps, details, new sessions and worktrees, rooms, missions, canvases, and files
-of every kind. It is new: it was walked through on simulators and test machines with made-up oracles, used with a real Mac from Linux and Android, and is in
-no store yet.
+of every kind. It is new: it was walked through on simulators and test machines with made-up oracles, used with a real Mac from Linux and Android, and
+Oracle One Flutter is in [Google Play](https://play.google.com/store/apps/details?id=com.buildwithoracle.ocnext.flutter), except in the EEA and the UK.
 
 It is not [Oracle One](https://github.com/nat-build-with-oracle/oc-next) itself: that is the native app of the Mac, and this one is a client that
 needs it there. It has no ssh and no server of its own. It asks the **Oracle One of a Mac, through its door**, over https on your own tailnet.

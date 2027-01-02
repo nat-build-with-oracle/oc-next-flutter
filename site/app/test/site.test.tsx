@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import * as kit from '@oracle-one/kit'
 import { html, privacyHtml, setupHtml } from '../build'
-import { fileOf, macFile, macLink } from '../files'
+import { fileOf, macFile, macLink, play } from '../files'
 import { macApp, menu, privacy, sealLines, words } from '../content'
 
 const pages = { en: html('en'), th: html('th') }
@@ -140,6 +140,15 @@ test('whoever presses Download meets the files before the picture of Desk', () =
   for (const l of ['en', 'th'] as const) {
     const p = html(l, '', 'site.css', { tag: 'v1', files: ['OracleOneFlutter-v1-android.apk', 'OracleDeskFlutter-v1-android.apk'] })
     expect(p.indexOf('desk-chat.webp')).toBeGreaterThan(p.indexOf('OracleOneFlutter-v1-android.apk'))
+  }
+})
+
+test('Google Play stands once at Android, before the files, also when no release is at hand', () => {
+  for (const l of ['en', 'th'] as const) for (const r of [null, { tag: 'v1', files: ['OracleOneFlutter-v1-android.apk'] }]) {
+    const p = html(l, '', 'site.css', r), row = p.split('id="get-android"')[1]!.split('</div>')[0]!
+    expect(p.split(`href="${play}"`)).toHaveLength(2)
+    expect(row).toContain(`href="${play}"`)
+    if (r) expect(row.indexOf(play)).toBeLessThan(row.indexOf('OracleOneFlutter-v1-android.apk'))
   }
 })
 

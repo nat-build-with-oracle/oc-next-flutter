@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Code, Drop, Face, Friends, Pick, Pointed, Section, Shot, SiteShell, Steps, Travel, type Both, type Lang, type ShotProps } from '@oracle-one/kit'
 import { making, menu, privacy, releases, repo, sealLines, words as w } from './content'
-import { fileOf, type Release } from './files'
+import { fileOf, play, type Release } from './files'
 
 const sizes = { 'mac-question': [1400, 1383], mac: [1600, 1105], desk: [1600, 1105], iphone: [600, 1304], ipad: [1100, 1595], android: [600, 1333], windows: [1028, 721], linux: [1100, 760], ask: [600, 790], tree: [600, 1000], mission: [600, 1000], new: [600, 1000] } as const
 
@@ -177,7 +177,7 @@ export function Page({ lang, root, version, release, mac }: { lang: Lang; root: 
         {fileOf(release, 'Desk', 'android.apk') && <p className="mb-8 max-w-[62ch] text-lg">{L('One Flutter has the chats. Desk Flutter shows everybody on one page: who works and who waits for you. Both can be on one device. Neither is the Oracle One that your Mac needs: ', 'One Flutter ไว้แชต ส่วน Desk Flutter เห็นทุกตัวในหน้าเดียวว่าใครทำอยู่ ใครรอคุณ ลงคู่กันในเครื่องเดียวได้ ทั้งสองไม่ใช่ Oracle One ตัวหลักบน Mac ')}<a className="link" href="#connect">{L('that one comes from step 2', 'ตัวนั้นโหลดจากขั้นที่ 2')}</a></p>}
         <dl className="divide-y divide-base-content/10 rounded-box border border-base-content/10 bg-base-100">
           {([
-            ['Android', 'android.apk', L('Version 7 and later. Open the file on the phone and allow it to be installed. The same file is for Android TV and Google TV, tried on an emulator so far.', 'Android 7 ขึ้นไป เปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง ไฟล์เดียวกันใช้กับ Android TV และ Google TV ได้ ตอนนี้ลองแค่บน emulator')],
+            ['Android', 'android.apk', L('Version 7 and later. From Google Play, or open the file on the phone and allow it to be installed. Stay with one of the two: to change, remove the app and connect again. The same file is for Android TV and Google TV, tried on an emulator so far.', 'Android 7 ขึ้นไป ลงจาก Google Play หรือเปิดไฟล์บนมือถือแล้วกดอนุญาตให้ติดตั้ง เลือกทางเดียว ถ้าจะเปลี่ยนต้องลบแอปแล้วต่อใหม่ ไฟล์เดียวกันใช้กับ Android TV และ Google TV ได้ ตอนนี้ลองแค่บน emulator')],
             ['Mac', 'macos-arm64.zip', L('Apple silicon, macOS 12 and later. Apple has not checked it: allow it under System Settings > Privacy & Security.', 'ชิป Apple, macOS 12 ขึ้นไป Apple ยังไม่ได้ตรวจ ต้องกดอนุญาตที่ System Settings > Privacy & Security')],
             ['Windows', 'windows-x64.zip', L('64 bit. Unpack the whole folder first. If SmartScreen asks: More info, then Run anyway.', '64 บิต แตกไฟล์ออกมาทั้งโฟลเดอร์ก่อน ถ้า SmartScreen เตือน กด More info แล้ว Run anyway')],
             ['Linux', 'linux-x64.tar.gz', L('64 bit, with GTK 3, libsecret and a keyring.', '64 บิต ต้องมี GTK 3, libsecret และโปรแกรมเก็บรหัส')],
@@ -186,7 +186,7 @@ export function Page({ lang, root, version, release, mac }: { lang: Lang; root: 
             <div key={name} id={`get-${name.split(/[ ,]/)[0]!.toLowerCase()}`} className="grid scroll-mt-20 items-center gap-x-8 gap-y-3 px-6 py-5 md:grid-cols-[9rem_1fr_auto]">
               <dt className="display-font text-xl">{name}</dt>
               <dd className="max-w-[58ch] text-quiet">{about}</dd>
-              <dd className="flex flex-wrap gap-2">{end === '' ? null : (['One', 'Desk'] as const).map(app => {
+              <dd className="flex flex-wrap gap-2">{name === 'Android' && <a className="btn btn-primary" href={play} aria-label={L('Get Oracle One Flutter from Google Play', 'โหลด Oracle One Flutter จาก Google Play')}>Google Play</a>}{end === '' ? null : (['One', 'Desk'] as const).map(app => {
                 const to = fileOf(release, app, end)
                 // (no release at hand: the list of all files, and only once)
                 return to ? <a key={app} className={`btn ${app === 'One' ? 'btn-primary' : 'btn-outline'}`} href={to} aria-label={L(`Get Oracle ${app} Flutter for ${name}`, `โหลด Oracle ${app} Flutter สำหรับ ${name}`)}>{app} Flutter <span className="font-normal">{end.slice(end.indexOf('.'))}</span></a> : app === 'One' ? <a key={app} className="btn btn-primary" href={releases}>One Flutter</a> : null
