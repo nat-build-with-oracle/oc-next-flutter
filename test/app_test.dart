@@ -22,10 +22,18 @@ class _Vault extends MemoryVault {
   }
 
   @override
-  Future<void> clear() async {
+  Future<void> clear([Uri? at]) async {
     await wait?.future;
     if (isLocked) throw const VaultTrouble();
-    await super.clear();
+    await super.clear(at);
+  }
+
+  /// it gives what it has, and takes nothing new
+  bool isFull = false;
+  @override
+  Future<void> write(Pairing p, {Uri? instead}) async {
+    if (isFull) throw const VaultTrouble();
+    await super.write(p, instead: instead);
   }
 }
 
@@ -235,6 +243,31 @@ void main() {
       expect((home(t).store.kind, draft(t)), (ServerKind.one, 'for the Mac'));
       expect((await vault.all()).single.kind, ServerKind.one);
       expect(keep.of(cats.address).all, isEmpty);
+    });
+
+    testWidgets('the one that is left goes, also when the vault did not take the last switch', (t) async {
+      await both(t);
+      vault.isFull = true;
+      home(t).onSwitch!(_mac('studio'));
+      await settle(t);
+      home(t).store.conversation('a').draft = 'for the Mac';
+      home(t).onDisconnect();
+      await settle(t);
+      expect((await vault.all()).single.kind, ServerKind.purr);
+      expect(home(t).store.kind, ServerKind.purr);
+      expect(keep.of(_mac('studio').address).all, isEmpty);
+    });
+
+    testWidgets('a key that goes at the second try: the other server stands there then', (t) async {
+      await both(t);
+      vault.isLocked = true;
+      home(t).onDisconnect();
+      await settle(t);
+      vault.isLocked = false;
+      await t.ensureVisible(find.text('Try to remove it again'));
+      await t.tap(find.text('Try to remove it again'));
+      await settle(t);
+      expect(home(t).store.kind, ServerKind.one);
     });
 
     testWidgets('one whose key would not go does not come back with the next pairing', (t) async {

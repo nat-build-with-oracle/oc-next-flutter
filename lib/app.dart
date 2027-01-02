@@ -122,10 +122,10 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
     }
     await widget.stands?.call();
     Pairing? p;
-    final isLeft = await widget.looks.read(_left) != null;
-    if (isLeft) {
-      // this Mac was left, and its key would not go: nobody connects with it again
-      await _clearWords();
+    if (await widget.looks.read(_left) case final at?) {
+      // this Mac was left, and its key would not go: nobody connects with it again. (The app before this one knew one Mac, and wrote only 'yes')
+      _leftAt = at == 'yes' ? null : Uri.tryParse(at);
+      await _clearWords(_leftAt);
       await _forget();
     }
     if (!_isStuck) {
@@ -177,7 +177,8 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
 
   Future<void> _paired(Pairing p) async {
     // (one that was left and whose key would not go goes now)
-    final stuck = _isStuck ? await _oldest() : null;
+    await _writing;
+    final stuck = _isStuck ? _leftAt ?? (await widget.vault.read())?.address : null;
     await widget.vault.write(p, instead: stuck);
     await widget.looks.write(_left, '');
     final all = _inOrder(await widget.vault.all());
@@ -187,14 +188,6 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
       _servers = all;
       _enter(p);
     });
-  }
-
-  Future<Uri?> _oldest() async {
-    try {
-      return (await widget.vault.read())?.address;
-    } on VaultTrouble {
-      return null;
-    }
   }
 
   /// Another of the servers this device knows: one press, and back with one more. What was written here stays for when one comes back.
@@ -245,19 +238,24 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
 
   /// in [OneApp.looks]: a Mac was left, and its key may still be here
   static const _left = 'left';
+  Uri? _leftAt;
 
   Future<void> _leave() async {
-    final left = _mac;
+    final left = _leftAt = _mac?.address;
     setState(() {
       _close();
       _mac = null;
       _isForgetting = true;
     });
-    // (what is taken out is the first one: it has to be this one)
-    if (left != null) await _stands(left);
-    await widget.looks.write(_left, 'yes');
+    // (a switch a moment ago may still be writing there)
+    await _writing;
+    await widget.looks.write(_left, left == null ? 'yes' : '$left');
     // what was said there does not stay here either, whatever becomes of the key
-    await _clearWords();
+    await _clearWords(left);
+    await _forgetAndGoOn();
+  }
+
+  Future<void> _forgetAndGoOn() async {
     await _forget();
     if (_isStuck) return;
     // the next one this device knows, if there is one
@@ -272,14 +270,15 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
   }
 
   /// The words of the one that is left. Those of the others stay.
-  Future<void> _clearWords() async {
-    var all = const <Pairing>[];
+  Future<void> _clearWords(Uri? at) async {
+    List<Pairing>? all;
     try {
       all = await widget.vault.all();
     } on VaultTrouble {
-      // (then nobody knows of any other)
+      // (there may be others: only its own go)
     }
-    all.length > 1 ? await widget.keep.of(all.first.address).clear() : await widget.keep.clear();
+    final it = at ?? all?.firstOrNull?.address, isAlone = all != null && all.every((p) => p.address == it);
+    it == null || isAlone ? await widget.keep.clear() : await widget.keep.of(it).clear();
   }
 
   /// Takes the key out of this device. Where that fails the page says so: nobody may think that it is gone.
@@ -287,7 +286,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
     if (mounted) setState(() => _isForgetting = true);
     var isGone = false;
     try {
-      await widget.vault.clear();
+      await widget.vault.clear(_leftAt);
       isGone = true;
       await widget.looks.write(_left, '');
     } catch (_) {
@@ -345,7 +344,7 @@ class _OneAppState extends State<OneApp> with WidgetsBindingObserver {
                       final p? => () => setState(() => _enter(p)),
                       _ => null,
                     },
-                    onForget: _isStuck ? _forget : null,
+                    onForget: _isStuck ? _forgetAndGoOn : null,
                     onLookAround: _mac == null ? _lookAround : null,
                   )
           : _inside(

@@ -106,9 +106,11 @@ abstract interface class PairingVault {
   /// From now on the app is connected with this one. The others stay, but for the one at [instead].
   Future<void> write(Pairing p, {Uri? instead});
 
-  /// Takes out the one the app is connected with. The next one stands first then.
-  Future<void> clear();
+  /// Takes out the one at [at], and none when it is not there; without it the one the app is connected with.
+  Future<void> clear([Uri? at]);
 }
+
+List<Pairing> _without(Uri? at, List<Pairing> all) => at == null ? all.skip(1).toList() : all.where((p) => p.address != at).toList();
 
 List<Pairing> _first(Pairing p, List<Pairing> all, Uri? instead) => [
   p,
@@ -180,9 +182,9 @@ class SecureVault implements PairingVault {
   }
 
   @override
-  Future<void> clear() async {
+  Future<void> clear([Uri? at]) async {
     try {
-      final left = (await all()).skip(1).toList();
+      final left = _without(at, await all());
       left.isEmpty ? await _store.delete(key: _name) : await _write(left);
     } catch (_) {
       throw const VaultTrouble();
@@ -201,5 +203,5 @@ class MemoryVault implements PairingVault {
   @override
   Future<void> write(Pairing p, {Uri? instead}) async => _kept = _first(p, _kept, instead);
   @override
-  Future<void> clear() async => _kept = _kept.skip(1).toList();
+  Future<void> clear([Uri? at]) async => _kept = _without(at, _kept);
 }
