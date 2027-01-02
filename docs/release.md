@@ -23,6 +23,7 @@ You need a Mac with Oracle One and Tailscale on both devices. What you write the
 New since v27.1.2-alpha.1243:
 
 - **Look around without a Mac**: a button on the first page of Oracle One Flutter opens the app with made-up oracles. Nothing in it is real, and nothing is sent anywhere. "Connect a Mac" leads back.
+- **The privacy policy** stands in the app, too: on the first page, and in the settings.
 
 New since v27.1.2-alpha.650:
 

@@ -11,6 +11,7 @@ import 'details_panel.dart';
 import 'form.dart' show closeForm;
 import 'list_page.dart';
 import 'parts.dart';
+import 'privacy_page.dart';
 import 'theme.dart';
 import 'tree_view.dart' show ListLook;
 
@@ -502,6 +503,7 @@ class _SettingsState extends State<Settings> {
                 setState(() => _theme = v);
               },
             ),
+          Pill(PrivacyPage.title, () => PrivacyPage.open(context), isWide: true),
         ],
       ),
     );
