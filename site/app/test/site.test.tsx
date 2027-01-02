@@ -111,7 +111,7 @@ test('the app for the Mac: straight to its file, or to the list when there is no
 
 test('the five steps name all that is needed, in the order in which it works', () => {
   for (const p of Object.values(pages)) {
-    const steps = /<ol class="steps-line">([\s\S]*?)<\/ol>/.exec(p)![1]!, at = ['https://herdr.dev', 'herdr integration install claude', 'https://tailscale.com/download', macApp, 'Open Anyway', 'Settings &gt; iPad', 'href="#download"'].map(x => steps.indexOf(x))
+    const steps = /<ol class="steps-line">([\s\S]*?)<\/ol>/.exec(p)![1]!, at = ['https://claude.ai/install.sh | bash', 'https://herdr.dev', 'herdr integration install claude', 'https://tailscale.com/download', macApp, 'Open Anyway', 'Settings &gt; iPad', 'href="#download"'].map(x => steps.indexOf(x))
     expect(at).not.toContain(-1)
     expect(at).toEqual([...at].sort((a, b) => a - b))
     expect(steps.match(/<li>/g)).toHaveLength(5)
@@ -125,5 +125,12 @@ test('the page for an AI has the whole box of the guide, and its ways lead back'
     expect(guide).toContain('```text\n' + box + '\n```')
     for (const m of menu.items) expect(p).toContain(`href="../${m.to}"`)
     expect(pages[l]).toContain('href="./setup/"')
+  }
+})
+
+test('whoever presses Download meets the files before the picture of Desk', () => {
+  for (const l of ['en', 'th'] as const) {
+    const p = html(l, '', 'site.css', { tag: 'v1', files: ['OracleOneFlutter-v1-android.apk', 'OracleDeskFlutter-v1-android.apk'] })
+    expect(p.indexOf('desk-chat.webp')).toBeGreaterThan(p.indexOf('OracleOneFlutter-v1-android.apk'))
   }
 })
