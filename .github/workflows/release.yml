@@ -1,5 +1,5 @@
 name: release
-# A tag like v27.1.1-alpha.1830 builds the app for four systems and publishes them as one release.
+# A tag like v27.1.1-alpha.1830 builds the app for six kinds of computers and publishes them as one release.
 # (iPhone and iPad are not in it: Apple lets nobody install an app that is not signed by a member.)
 on:
   push:
@@ -12,12 +12,17 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, system: android }
-          - { os: ubuntu-latest, system: linux }
+          # (an older one on purpose: what is built on a new system does not start on an older one)
+          - { os: ubuntu-22.04, system: linux, arch: x64 }
+          - { os: ubuntu-22.04-arm, system: linux, arch: arm64 }
           - { os: windows-latest, system: windows }
           # (the image with the Xcode of our own Macs: older ones refuse a package of mobile_scanner)
-          - { os: xcode-27, system: macos }
+          - { os: xcode-27, system: macos, arch: arm64, archs: arm64 }
+          - { os: xcode-27, system: macos, arch: intel, archs: x86_64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
+    # (only a build for the Mac reads it)
+    env: { FLUTTER_XCODE_ARCHS: '${{ matrix.archs }}' }
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -50,7 +55,8 @@ jobs:
         if: matrix.system == 'linux'
         run: |
           flutter build linux --release
-          mv build/linux/x64/release/bundle OracleOneFlutter && tar czf "out/OracleOneFlutter-$GITHUB_REF_NAME-linux-x64.tar.gz" OracleOneFlutter
+          tool/linux-old-enough.sh build/linux/${{ matrix.arch }}/release/bundle
+          mv build/linux/${{ matrix.arch }}/release/bundle OracleOneFlutter && tar czf "out/OracleOneFlutter-$GITHUB_REF_NAME-linux-${{ matrix.arch }}.tar.gz" OracleOneFlutter
       - name: Windows
         if: matrix.system == 'windows'
         run: |
@@ -65,7 +71,8 @@ jobs:
           flutter build macos --release
           mv "build/macos/Build/Products/Release/Oracle One Flutter.app" .
           codesign --verify --deep --strict "Oracle One Flutter.app"
-          ditto -c -k --keepParent "Oracle One Flutter.app" "out/OracleOneFlutter-$GITHUB_REF_NAME-macos-arm64.zip"
+          [ "$(lipo -archs "Oracle One Flutter.app/Contents/MacOS/Oracle One Flutter")" = "$FLUTTER_XCODE_ARCHS" ]
+          ditto -c -k --keepParent "Oracle One Flutter.app" "out/OracleOneFlutter-$GITHUB_REF_NAME-macos-${{ matrix.arch }}.zip"
       - name: Oracle Desk, from the same code
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -82,7 +89,7 @@ jobs:
             linux)
               rm -r build/linux
               flutter build linux --release -t lib/main_desk.dart
-              mv build/linux/x64/release/bundle OracleDeskFlutter && tar czf "$name-linux-x64.tar.gz" OracleDeskFlutter ;;
+              mv build/linux/${{ matrix.arch }}/release/bundle OracleDeskFlutter && tar czf "$name-linux-${{ matrix.arch }}.tar.gz" OracleDeskFlutter ;;
             windows)
               rm -r build/windows
               flutter build windows --release -t lib/main_desk.dart
@@ -92,10 +99,10 @@ jobs:
               flutter build macos --release -t lib/main_desk.dart
               mv "build/macos/Build/Products/Release/Oracle Desk Flutter.app" .
               codesign --verify --deep --strict "Oracle Desk Flutter.app"
-              ditto -c -k --keepParent "Oracle Desk Flutter.app" "$name-macos-arm64.zip" ;;
+              ditto -c -k --keepParent "Oracle Desk Flutter.app" "$name-macos-${{ matrix.arch }}.zip" ;;
           esac
       - uses: actions/upload-artifact@v7
-        with: { name: 'out-${{ matrix.system }}', path: out, if-no-files-found: error, retention-days: 3 }
+        with: { name: 'out-${{ matrix.system }}${{ matrix.arch }}', path: out, if-no-files-found: error, retention-days: 3 }
   publish:
     needs: build
     runs-on: ubuntu-latest

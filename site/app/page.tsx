@@ -20,6 +20,9 @@ function Frame({ lang, root, version, at = '', children }: { lang: Lang; root: s
 }
 
 /** The words for an AI, in a page that breaks its lines: on GitHub a phone shows a third of each. */
+/** the same system on another processor: [how it is called, the end of its file] */
+const others: Record<string, [string, string][]> = { Mac: [['Intel', 'macos-intel.zip']], Linux: [['ARM', 'linux-arm64.tar.gz']] }
+
 export function SetupPage({ lang, root, version, box }: { lang: Lang; root: string; version: string; box: string }) {
   return (
     <Frame lang={lang} root={root} version={version} at="setup/">
@@ -171,7 +174,10 @@ export function Page({ lang, root, version, release, mac }: { lang: Lang; root: 
                 const to = fileOf(release, app, end)
                 // (no release at hand: the list of all files, and only once)
                 return to ? <a key={app} className={`btn ${app === 'One' ? 'btn-primary' : 'btn-outline'}`} href={to} aria-label={L(`Get Oracle ${app} Flutter for ${name}`, `โหลด Oracle ${app} Flutter สำหรับ ${name}`)}>{app} Flutter <span className="font-normal">{end.slice(end.indexOf('.'))}</span></a> : app === 'One' ? <a key={app} className="btn btn-primary" href={releases}>One Flutter</a> : null
-              })}</dd>
+              })}{/* other processors, as soon as a release has them */}{(others[name] ?? []).flatMap(([kind, its]) => (['One', 'Desk'] as const).map(app => {
+                const to = fileOf(release, app, its)
+                return to && <a key={app + its} className="btn btn-ghost" href={to} aria-label={L(`Get Oracle ${app} Flutter for ${name}, ${kind}`, `โหลด Oracle ${app} Flutter สำหรับ ${name} ${kind}`)}>{app} Flutter <span className="font-normal">{kind}</span></a>
+              }))}</dd>
             </div>
           ))}
         </dl>

@@ -88,6 +88,14 @@ test('each system has its own file, and nothing leads to one that is not there',
   expect(fileOf({ tag, files: [] }, 'One', 'android.apk')).toBeNull()
 })
 
+test('a file for another processor is offered when a release has it, and not before', () => {
+  const tag = 'v1', more = ['macos-intel.zip', 'linux-arm64.tar.gz'].map(e => `OracleOneFlutter-${tag}-${e}`)
+  for (const lang of ['en', 'th'] as const) {
+    for (const f of more) expect(html(lang, '', 'site.css', { tag, files: more })).toContain(`/releases/download/${tag}/${f}"`)
+    expect(html(lang, '', 'site.css', { tag, files: [] })).not.toContain('Intel</span>')
+  }
+})
+
 test('no button for a file bears the name of the other app, the one the Mac needs', () => {
   const tag = 'v1', p = html('en', '', 'site.css', { tag, files: [`OracleOneFlutter-${tag}-macos-arm64.zip`] })
   const button = /<a [^>]*releases\/download[^>]*>(.*?)<\/a>/.exec(p)!

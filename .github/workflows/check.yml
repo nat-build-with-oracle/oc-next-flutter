@@ -11,8 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, system: linux, out: build/linux/x64/release/bundle }
-          - { os: windows-latest, system: windows, out: build/windows/x64/runner/Release }
+          - { os: ubuntu-22.04, system: linux, arch: x64, out: build/linux/x64/release/bundle }
+          # (a Raspberry Pi with a 64 bit system, and other computers with an ARM processor)
+          - { os: ubuntu-22.04-arm, system: linux, arch: arm64, out: build/linux/arm64/release/bundle }
+          - { os: windows-latest, system: windows, arch: x64, out: build/windows/x64/runner/Release }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults: { run: { shell: bash } }
@@ -34,12 +36,44 @@ jobs:
         run: flutter test integration_test/walk_test.dart -d windows --dart-define='FIXTURES=${{ github.workspace }}/test/fixtures' --dart-define='SHOTS=${{ github.workspace }}/shots'
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: "pictures-${{ matrix.system }}", path: shots, if-no-files-found: warn, retention-days: 7 }
+        with: { name: "pictures-${{ matrix.system }}-${{ matrix.arch }}", path: shots, if-no-files-found: warn, retention-days: 7 }
       - run: flutter build ${{ matrix.system }} --release
+      - if: matrix.system == 'linux'
+        run: tool/linux-old-enough.sh ${{ matrix.out }}
       - uses: actions/upload-artifact@v7
-        with: { name: "oracle-one-${{ matrix.system }}", path: "${{ matrix.out }}", retention-days: 7 }
+        with: { name: "oracle-one-${{ matrix.system }}-${{ matrix.arch }}", path: "${{ matrix.out }}", retention-days: 7 }
       # Oracle Desk: the same app with another first page, and with a name of its own
       - run: tool/as-desk.sh && rm -r build/${{ matrix.system }}
       - run: flutter build ${{ matrix.system }} --release -t lib/main_desk.dart
       - uses: actions/upload-artifact@v7
-        with: { name: "oracle-desk-${{ matrix.system }}", path: "${{ matrix.out }}", retention-days: 7 }
+        with: { name: "oracle-desk-${{ matrix.system }}-${{ matrix.arch }}", path: "${{ matrix.out }}", retention-days: 7 }
+  # A Mac with an Intel processor: built where Xcode is new enough, and opened on a real one
+  intel-build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git clone --quiet --depth 1 --branch 3.41.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
+          flutter pub get && FLUTTER_XCODE_ARCHS=x86_64 flutter build macos --release
+          ditto -c -k --keepParent "build/macos/Build/Products/Release/Oracle One Flutter.app" intel.zip
+      - uses: actions/upload-artifact@v7
+        with: { name: intel, path: intel.zip, retention-days: 7 }
+  intel-open:
+    needs: intel-build
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: intel }
+      - run: |
+          uname -m | grep x86_64
+          ditto -x -k intel.zip . && open "Oracle One Flutter.app" && sleep 20
+          pgrep -x "Oracle One Flutter"
+          screencapture -x intel.png || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: pictures-intel, path: intel.png, if-no-files-found: warn, retention-days: 7 }

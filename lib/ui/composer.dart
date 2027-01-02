@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../state/model.dart';
 import '../state/store.dart';
 import '../words.dart';
+import 'arrows.dart';
 import 'bubble.dart' show kindOf, sizeWords;
 import 'face.dart';
 import 'keys.dart';
@@ -118,6 +119,7 @@ class _ComposerState extends State<Composer> {
   /// Enter sends where there is a real keyboard, Shift+Enter makes a new line. (On Android also the keyboard on the screen sends such keys,
   /// and there Enter is a new line.)
   KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (leaveField(_words.value, e) == KeyEventResult.handled) return KeyEventResult.handled;
     final isEnter = e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter;
     if (!isEnter || e is KeyUpEvent || !_hasDesk && defaultTargetPlatform != TargetPlatform.iOS) return KeyEventResult.ignored;
     // an input method is putting a word together: this Enter is for it
