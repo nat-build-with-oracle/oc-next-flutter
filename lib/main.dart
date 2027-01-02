@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app.dart';
 import 'state/keep.dart';
 import 'state/pairing.dart';
+import 'ui/arrows.dart';
 import 'words.dart';
 
 /// Debug builds only: `--dart-define=MADE_UP=http://127.0.0.1:47993` goes straight to a made-up Mac (tool/made-up-mac.sh), and nothing of
@@ -25,6 +26,7 @@ Future<void> main() => start();
 Future<void> start({bool isDesk = false}) async {
   if (isDesk) appName = 'Oracle Desk Flutter';
   WidgetsFlutterBinding.ensureInitialized();
+  await askTelevision();
   if (kDebugMode && _madeUp.isNotEmpty) {
     return runApp(
       OneApp(

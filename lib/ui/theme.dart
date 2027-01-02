@@ -278,6 +278,8 @@ double contrast(Color a, Color b) {
 /// [isClear]: more contrast, for MaterialApp.highContrastTheme and highContrastDarkTheme
 ThemeData appTheme(Brightness brightness, {bool isClear = false}) {
   final base = brightness == Brightness.dark ? T.dark : T.light, t = isClear ? base.clear : base;
+  final edge = BorderSide(color: t.text, width: 2);
+  final ring = ButtonStyle(side: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.focused) ? edge : null));
   return ThemeData(
     brightness: brightness,
     colorScheme: ColorScheme(
@@ -316,6 +318,11 @@ ThemeData appTheme(Brightness brightness, {bool isClear = false}) {
       titleTextStyle: Role.name.style(t.text),
     ),
     textSelectionTheme: TextSelectionThemeData(cursorColor: t.accent, selectionColor: t.accent.withValues(alpha: 0.3), selectionHandleColor: t.accent),
+    // where the keys are: a shade alone is not seen from a sofa
+    filledButtonTheme: FilledButtonThemeData(style: ring),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: ring),
+    textButtonTheme: TextButtonThemeData(style: ring),
+    iconButtonTheme: IconButtonThemeData(style: ring),
     extensions: [t],
   );
 }

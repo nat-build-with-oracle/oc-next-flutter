@@ -6,13 +6,14 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../state/pairing.dart';
 import '../words.dart';
+import 'arrows.dart';
 
 /// The camera, looking for the one code that is ours. It goes back with a [Pairing], or with nothing.
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
 
-  /// the plugin has no camera for Windows and Linux
-  static bool get isSupported => const {TargetPlatform.iOS, TargetPlatform.android, TargetPlatform.macOS}.contains(defaultTargetPlatform);
+  /// the plugin has no camera for Windows and Linux, and a television has none
+  static bool get isSupported => !isTelevision && const {TargetPlatform.iOS, TargetPlatform.android, TargetPlatform.macOS}.contains(defaultTargetPlatform);
 
   static Future<Pairing?> open(BuildContext context) =>
       Navigator.of(context).push<Pairing>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const ScanPage()));

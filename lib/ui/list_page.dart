@@ -5,6 +5,7 @@ import '../door/trouble.dart';
 import '../state/model.dart';
 import '../state/store.dart';
 import '../words.dart';
+import 'arrows.dart';
 import 'canvas_page.dart';
 import 'chat_row.dart';
 import 'mission_view.dart';
@@ -499,33 +500,36 @@ class ListPageState extends State<ListPage> {
     );
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): _leaveSearch},
-      child: TextField(
-        controller: _words,
-        focusNode: _search,
-        onChanged: (_) => setState(() => _scroll.hasClients ? _scroll.jumpTo(0) : null),
-        // Enter: the first one that was found
-        onSubmitted: (_) {
-          final first = _words.text.trim().isEmpty ? null : _all().where((l) => l.chat != null).firstOrNull;
-          if (first != null) _store.open = first.chat;
-        },
-        textInputAction: TextInputAction.search,
-        autocorrect: false,
-        style: style,
-        decoration: InputDecoration(
-          isDense: true,
-          filled: true,
-          fillColor: t.ink(0.07),
-          // in a narrow list there is room for one word
-          hintText: widget.isBeside ? L('ค้นหา', 'Search') : L('ชื่อ เครื่อง หรือเรื่องที่คุย', 'Name, computer, subject'),
-          hintStyle: style.copyWith(color: t.text2),
-          hintMaxLines: 1,
-          contentPadding: const EdgeInsets.symmetric(vertical: 9),
-          prefixIcon: Icon(Icons.search, size: 20, color: t.text2),
-          prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: T.touch),
-          suffixIcon: _words.text.isEmpty ? null : RoundButton(Icons.close, L('ล้าง', 'Clear'), _leaveSearch, size: 22),
-          suffixIconConstraints: const BoxConstraints(minWidth: T.touch, minHeight: T.touch),
-          enabledBorder: edge(Colors.transparent),
-          focusedBorder: edge(t.accentText),
+      child: LeavesField(
+        _words,
+        child: TextField(
+          controller: _words,
+          focusNode: _search,
+          onChanged: (_) => setState(() => _scroll.hasClients ? _scroll.jumpTo(0) : null),
+          // Enter: the first one that was found
+          onSubmitted: (_) {
+            final first = _words.text.trim().isEmpty ? null : _all().where((l) => l.chat != null).firstOrNull;
+            if (first != null) _store.open = first.chat;
+          },
+          textInputAction: TextInputAction.search,
+          autocorrect: false,
+          style: style,
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: t.ink(0.07),
+            // in a narrow list there is room for one word
+            hintText: widget.isBeside ? L('ค้นหา', 'Search') : L('ชื่อ เครื่อง หรือเรื่องที่คุย', 'Name, computer, subject'),
+            hintStyle: style.copyWith(color: t.text2),
+            hintMaxLines: 1,
+            contentPadding: const EdgeInsets.symmetric(vertical: 9),
+            prefixIcon: Icon(Icons.search, size: 20, color: t.text2),
+            prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: T.touch),
+            suffixIcon: _words.text.isEmpty ? null : RoundButton(Icons.close, L('ล้าง', 'Clear'), _leaveSearch, size: 22),
+            suffixIconConstraints: const BoxConstraints(minWidth: T.touch, minHeight: T.touch),
+            enabledBorder: edge(Colors.transparent),
+            focusedBorder: edge(t.accentText),
+          ),
         ),
       ),
     );

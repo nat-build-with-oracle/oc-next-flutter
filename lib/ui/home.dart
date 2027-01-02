@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../state/model.dart';
 import '../state/store.dart';
 import '../words.dart';
+import 'arrows.dart';
 import 'chat_row.dart' show sure;
 import 'details_panel.dart';
 import 'form.dart' show closeForm;
@@ -128,12 +129,16 @@ class _HomeState extends State<Home> {
     _read();
   }
 
+  /// all of it, for the keys
+  final _all = FocusScopeNode();
+
   @override
   void dispose() {
     _life.dispose();
     _store.removeListener(_news);
     _look.removeListener(_looks);
     _own.dispose();
+    _all.dispose();
     super.dispose();
   }
 
@@ -284,7 +289,9 @@ class _HomeState extends State<Home> {
       },
       // the keys work from the start, before anything was touched
       child: FocusScope(
+        node: _all,
         autofocus: true,
+        onKeyEvent: (_, e) => leaveEmpty(_all, e),
         child: Scaffold(
           backgroundColor: T.of(context).side,
           body: _isWide ? Builder(builder: (context) => _beside(context, width)) : _stacked(),
@@ -357,6 +364,8 @@ class _HomeState extends State<Home> {
       onPopWithResult: (_) => _pane.currentState?.maybePop(),
       child: Navigator(
         key: _pane,
+        // (an arrow at its edge leads back to the list)
+        routeDirectionalTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
         pages: [
           MaterialPage(key: const ValueKey('chat'), child: chat),
           if (page != null) MaterialPage(key: ValueKey('page $_pageTurn'), child: _pagePage(page)),

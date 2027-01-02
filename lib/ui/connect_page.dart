@@ -7,6 +7,7 @@ import '../door/trouble.dart';
 import '../door/wire.dart';
 import '../state/pairing.dart';
 import '../words.dart';
+import 'arrows.dart';
 import 'scan_page.dart';
 
 /// Why it did not work, in words a person can do something with.
@@ -223,7 +224,9 @@ class _ConnectPageState extends State<ConnectPage> {
                     onChanged: _typed,
                     type: TextInputType.url,
                     action: TextInputAction.next,
-                    end: IconButton(icon: const Icon(Icons.content_paste), tooltip: L('วางลิงก์', 'Paste the link'), onPressed: _isBusy ? null : _paste),
+                    end: isTelevision
+                        ? null
+                        : IconButton(icon: const Icon(Icons.content_paste), tooltip: L('วางลิงก์', 'Paste the link'), onPressed: _isBusy ? null : _paste),
                   ),
                   const SizedBox(height: 12),
                   _field(
@@ -255,6 +258,11 @@ class _ConnectPageState extends State<ConnectPage> {
                     L('เปิด Tailscale ทั้งสองเครื่อง บัญชีเดียวกัน', 'Turn Tailscale on, here and there, with one account'),
                     ScanPage.isSupported
                         ? L('ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วสแกน QR', 'In Oracle One on the Mac open Settings > iPad and scan the code')
+                        : isTelevision
+                        ? L(
+                            'ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วพิมพ์ที่อยู่กับรหัสที่นี่',
+                            'In Oracle One on the Mac open Settings > iPad, and type the address and the key here',
+                          )
                         : L(
                             'ใน Oracle One บน Mac เปิด ตั้งค่า > iPad แล้วก๊อปลิงก์มาวางที่นี่',
                             'In Oracle One on the Mac open Settings > iPad, and paste the link here',
@@ -287,24 +295,27 @@ class _ConnectPageState extends State<ConnectPage> {
     TextInputType? type,
     Widget? end,
     ValueChanged<String>? onSubmitted,
-  }) => TextField(
-    controller: words,
-    enabled: !_isBusy,
-    obscureText: isSecret,
-    // no keyboard learns an address or a key
-    autocorrect: false,
-    enableSuggestions: false,
-    enableIMEPersonalizedLearning: false,
-    keyboardType: type,
-    textInputAction: action,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    decoration: InputDecoration(
-      labelText: label,
-      suffixIcon: end,
-      filled: true,
-      // (not an outline: that one lets the label stand across its edge)
-      border: UnderlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+  }) => LeavesField(
+    words,
+    child: TextField(
+      controller: words,
+      enabled: !_isBusy,
+      obscureText: isSecret,
+      // no keyboard learns an address or a key
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: false,
+      keyboardType: type,
+      textInputAction: action,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      decoration: InputDecoration(
+        labelText: label,
+        suffixIcon: end,
+        filled: true,
+        // (not an outline: that one lets the label stand across its edge)
+        border: UnderlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      ),
     ),
   );
 }
